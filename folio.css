@@ -15,8 +15,6 @@
 [data-mode=folio] nav a[href="#home"]{display:none}
 [data-mode=folio] nav a:after{height:1px;bottom:4px}
 [data-mode=folio] .tools{gap:16px}
-[data-mode=folio] .picker{color:var(--green)}
-[data-mode=folio] #styles{border-radius:3px;top:100%}
 [data-mode=folio] .quiet,.affinity a{font-size:.94rem;letter-spacing:0;text-underline-offset:.27em;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:#8aa59a;color:var(--green)}
 [data-mode=folio] .quiet:hover,.affinity a:hover,[data-mode=folio] .icon-link:hover{color:var(--orange);text-decoration-color:currentColor}
 .opening{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter);padding:clamp(40px,4vw,68px) 0 clamp(38px,3.45vw,64px);align-items:center}

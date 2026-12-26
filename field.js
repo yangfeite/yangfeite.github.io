@@ -28,15 +28,14 @@ function run(eta,n=12,x=.81,y=-.39) {
 function project(x,y,z) {
   return [353+132*x-36*y,238+54*y+5*x-182*z]
 }
-function landscape(canvas,mode) {
+function landscape(canvas) {
   const W=720,H=360,D=3;
   canvas.width=W*D; canvas.height=H*D;
   const c=canvas.getContext('2d');
   c.scale(D,D);
-  const study=mode==='study', scholar=mode==='scholar'
-  const ink=scholar?[30,66,104]:study?[83,64,46]:[10,65,61]
-  const middle=scholar?[111,144,174]:study?[172,141,98]:[98,152,136]
-  const paper=scholar?[255,255,255]:study?[251,245,230]:[250,249,244]
+  const ink=[10,65,61]
+  const middle=[98,152,136]
+  const paper=[250,249,244]
   const lerp=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));
   const rgb=(a,t=1)=>'rgba('+a.join(',')+','+t+')';
   const clamp=(x)=>Math.max(0,Math.min(1,x))
@@ -85,7 +84,7 @@ function landscape(canvas,mode) {
     for(let i=m;i>=0;i--)c.lineTo(r[i].u,r[i].v)
     c.closePath();c.fill()
     const depth=clamp(j/55)
-    const alpha=(.035+.735*depth)*(scholar?.85:1);
+    const alpha=.035+.735*depth;
     c.strokeStyle=rgb(ink,alpha);c.lineWidth=.77
     c.beginPath()
     for(let i=0;i<=m;i++) c.lineTo(...P(last[i]))

@@ -1,4 +1,4 @@
-// Editorial layouts use the same articles, routes and experiment as the three original views.
+// Folio page templates and Atlas comparison chart.
 function folioHome(){
   const essay=entries.find(e=>e.kind==='writing')
   const notes=entries.filter(e=>e.kind==='notes')

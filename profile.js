@@ -1,4 +1,4 @@
-// Shared academic information for the four layouts.
+// Academic profile and CV.
 const researchTopics=entries.filter(e=>e.kind==='research')
 const statusOf=e=>e.ongoing?tr('In progress','正在研究'):tr('Proposed','研究设想')
 const email='yft25@mails.tsinghua.edu.cn'
@@ -12,7 +12,7 @@ function paperCitation(){
 function topicIndex(){
   return `<div class="research-groups">${[true,false].map(ongoing=>{
     const topics=researchTopics.filter(e=>e.ongoing===ongoing)
-    return `<section><h2>${statusOf(topics[0])}</h2>${mode==='folio'?researchGrid(topics):topics.map(e=>row(e)).join('')}</section>`
+    return `<section><h2>${statusOf(topics[0])}</h2>${researchGrid(topics)}</section>`
   }).join('')}</div>`
 }
 function personalNote(){
