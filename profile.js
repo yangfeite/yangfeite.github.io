@@ -1,0 +1,51 @@
+// Shared academic information for the four layouts.
+const researchTopics=entries.filter(e=>e.kind==='research')
+const statusOf=e=>e.ongoing?tr('In progress','正在研究'):tr('Proposed','研究设想')
+const email='yft25@mails.tsinghua.edu.cn'
+function paperLink(){
+  return `<a class="text-link" target="_blank" rel="noopener noreferrer" type="application/pdf" href="${preprint.url}"><span lang="en">${preprint.title}</span> <span class="filetype">PDF</span></a>`
+}
+function paperCitation(){
+  return `<div class="citation"><div class="citation-label">${tr('Preprint','预印本')} · 2026</div>
+    <div>${paperLink()}<p>${preprint.authors[lang]}</p></div></div>`
+}
+function topicIndex(){
+  return `<div class="research-groups">${[true,false].map(ongoing=>{
+    const topics=researchTopics.filter(e=>e.ongoing===ongoing)
+    return `<section><h2>${statusOf(topics[0])}</h2>${mode==='folio'?researchGrid(topics):topics.map(e=>row(e)).join('')}</section>`
+  }).join('')}</div>`
+}
+function personalNote(){
+  return `<p>${tr('I study first-order methods to understand how algorithms learn and make decisions with limited information and computation. My <a href="#research">current research</a> asks how <a href="#dimension">dimension limits convergence</a> and when <a href="#randomness">feedback can replace randomness</a>.','我从一阶算法出发，想理解智能背后的数学。信息和计算资源有限时，算法如何学习、如何决策？我<a href="#research">正在研究</a>两个问题，<a href="#dimension">维数如何影响收敛速度</a>，以及<a href="#randomness">反馈何时能够替代随机性</a>。')}</p>
+    <p>${tr('Two related questions keep coming up. <a href="#decision">How much information</a> does a good decision require? How do <a href="#network">step sizes</a> affect what a model learns? I hope to find new questions in production scheduling and quality inspection, and to test the theory with data from the factory floor.','我也想从<a href="#decision">决策信息几何</a>的角度，研究做出足够好的决策究竟需要多少信息。在机器学习中，我关心<a href="#network">步长如何影响模型最终学到的规律</a>。我希望从工厂排产和质量检测中提炼问题，再用现场数据检验理论。')}</p>
+    <p>${tr('My <a href="#notebook">notebook</a> collects questions that start with a drawing, a small example, or a moment in everyday life.','我把一些从图形、小例子或生活观察中生长出来的问题，记在<a href="#notebook">笔记与随笔</a>里。')}</p>`
+}
+function cvFiles(){
+  const editions=[
+    ['Feite_Yang_CV_EN.pdf','en',tr('English PDF','英文 PDF')],
+    ['Feite_Yang_CV_ZH.pdf','zh-CN',tr('Chinese PDF','中文 PDF')]
+  ]
+  return `<div class="cv-files">${[lang,1-lang].map(i=>{
+    const [file,locale,label]=editions[i]
+    return `<a class="icon-link" href="cv/${file}" type="application/pdf" hreflang="${locale}" download="${file}">${icon('file',18)}${tr('Download ','下载')}${label}</a>`
+  }).join('')}</div>`
+}
+function cvPage(){
+  return `<section class="inner bio cv">
+    <div class="eyebrow"><span>${labels.cv[lang]}</span><button class="icon-link" id="print">${icon('print')}${tr('Print','打印')}</button></div>
+    <h1>${names()}</h1>
+    <p class="disciplines">${tr('Operations research · Machine learning · Industrial engineering','运筹学 · 机器学习 · 工业工程')}</p>
+    <div class="contact"><a class="text-link" href="mailto:${email}">${email}</a>${github()}<span class="print-only">github.com/yangfeite</span></div>
+    ${cvFiles()}
+    <h2>${tr('Education','教育背景')}</h2>
+    <p>${tr('Tsinghua University, Weiyang College · Beijing, China · 2025–Present<br>Dual degree program in Mathematics and Physics (B.S.) and Industrial Engineering (B.Eng.)','清华大学未央书院 · 北京 · 2025 年至今<br>数理基础科学（理学学士）与工业工程（工学学士）双学位本科在读')}</p>
+    <h2>${tr('Research interests','研究兴趣')}</h2><p>${interests[lang]}</p>
+    <h2>${tr('Preprint','预印本')}</h2>
+    <p>${paperLink()}<br>${preprint.authors[lang]} · 2026</p><p>${preprint.result[lang]}</p>
+    <h2><a href="#research">${tr('Current and proposed research','当前研究与设想')}</a></h2>
+    <dl>${researchTopics.map(e=>`<dt><a class="text-link" href="#${e.id}">${e.intro[lang]}</a></dt><dd>${e.summary[lang]}</dd>`).join('')}</dl>
+    <h2>${tr('Selected project','项目经历')}</h2>
+    <p>${tr('Inspection design for compressor blades','航空发动机压气机叶片的截面选取与质量评价')}<br><a class="text-link" href="https://github.com/yangfeite/compressor-blade-quality-analysis" target="_blank" rel="noopener noreferrer">${tr('Code and report','代码与报告')}</a> · ${tr('Dec 2026','2026 年 12 月')}</p>
+    <p>${tr('A teammate and I evaluated all 1,287 ways to select 5 of 13 cross sections on 100 blades. In repeated cross-validation, peak detection rose from 34.0% with even spacing to 63.6% with optimized sampling. Normalized reconstruction RMSE rose from 6.14% to 6.45%.','与同学合作，利用 100 片叶片的数据，评估从 13 个截面中选取 5 个的全部 1,287 种组合。重复交叉验证中，相较于等距选点，优化方案的实测峰值捕捉率从 34.0% 提高至 63.6%，归一化重构均方根误差从 6.14% 增至 6.45%。')}</p>
+  </section>`
+}
