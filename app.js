@@ -7,7 +7,7 @@ const modes={folio:['Folio','文集版'],lab:['Math lab','数学实验室'],scho
 let mode=Object.hasOwn(modes,params.get('style'))?params.get('style'):'folio'
 const tr=(en,zh)=>lang?zh:en
 const labels={
-  room:['忘醒键','忘醒键'],home:['Home','首页'],research:['Research','研究'],atlas:['Atlas','图谱'],notes:['Notes','笔记'],
+  tide:['The Tidal Post Office','退潮邮局'],room:['忘醒键','忘醒键'],home:['Home','首页'],research:['Research','研究'],atlas:['Atlas','图谱'],notes:['Notes','笔记'],
   writing:['Writing','随笔'],about:['About','关于'],notebook:['Notes & writing','笔记与随笔'],cv:['Curriculum vitae','个人简历']
 }
 const desc={
@@ -231,6 +231,7 @@ function toggle(which,open){
 }
 let graphSize
 function render(resetScroll=true){
+  tide.leave()
   attic.leave()
   graphSize?.disconnect()
   stop()
@@ -238,12 +239,13 @@ function render(resetScroll=true){
   const e=lookup(page)
   if(!e&&!Object.hasOwn(labels,page))page='home'
   root.dataset.page=page
-  $('meta[name=theme-color]').content=page==='room'?'#121312':'#faf9f4'
+  $('meta[name=theme-color]').content=page==='tide'?'#222635':page==='room'?'#121312':'#faf9f4'
   root.dataset.mode=mode
   root.lang=lang?'zh-CN':'en'
   document.title=(page==='home'?'':(e?e.title:labels[page])[lang]+' · ')+'Feite Yang · 杨非特'
   header(e?e.kind:page==='cv'?'about':page)
-  if(page==='room')attic.enter(main)
+  if(page==='tide')tide.enter(main)
+  else if(page==='room')attic.enter(main)
   else if(page==='home')main.innerHTML=home()
   else if(page==='atlas')main.innerHTML=atlas()
   else if(['about','cv'].includes(page))main.innerHTML=about(page==='cv')

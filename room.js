@@ -32,6 +32,7 @@ const attic=(()=>{
   const glyph=(id,size=19)=>paths[id]?`<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[id]}</svg>`:icon(id,size)
   const act=(name,label,style='')=>`<button type="button" class="${style}" data-act="${name}">${label}</button>`
   const chatBtn=()=>act('wechat',glyph('chat',21)+tr('WeChat','微信公众号'),'wx-link')
+  const gameLink=()=>`<a href="#tide" class="tide-link" aria-label="${tr('Play The Tidal Post Office','解谜游戏 · 退潮邮局')}"><svg width="26" height="23" viewBox="0 0 36 28" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M18 10C11 5 8 4 2 4q0 9 8 11c-4 4-1 7-2 10 6-1 8-5 10-10 3 5 4 8 10 10-1-3 2-6-2-10 7-2 8-7 8-11-8 0-11 3-16 6Zm0 0q0-6-6-8m6 8q0-6 6-8m-6 6v12m-8-5 8-4 8 4"/><path stroke-width="3" stroke-linecap="round" d="M9 10h.1m17 0h.1"/></svg><span>${tr('Tidal Post','退潮邮局')}</span></a>`
   const bodyDialog=()=>`<dialog class="attic-modal" aria-labelledby="inspect-title"><div class="r-inner"></div></dialog>`
   function entrance(){
     return `<div class="attic-portal">
@@ -39,9 +40,9 @@ const attic=(()=>{
         <img src="attic/blue-hour.webp" alt="" width="1942" height="809">
         <span class="window-title" lang="zh-CN">忘醒键</span>
         <span class="window-caption">${tr('Life beyond the page','关于生活，和生活中的人。')}</span>
-        <span class="enter-room">${glyph('door',20)} ${tr('Enter the room','进入房间')}</span>
+        <span class="enter-room">${glyph('door',20)} ${tr('Study','雨夜书房')}</span>
       </a>
-      ${chatBtn()}${bodyDialog()}
+      ${gameLink()}${chatBtn()}${bodyDialog()}
     </div>`
   }
   const defaultState=()=>({back:false,lit:false,channel:892,tuned:false,digits:[0,0,0],open:false,key:false,fitted:false,awake:false})
@@ -108,7 +109,7 @@ const attic=(()=>{
       <div class="r-top">
         <a href="#about" class="r-back">${glyph('door',21)}${tr('About','关于')}</a>
         <h1 lang="zh-CN">忘醒键</h1>
-        <div>${act('sound',glyph('rain')+'<span>'+tr('Rain','雨声')+'</span>','r-sound')}${chatBtn()}</div>
+        <div>${gameLink()}${act('sound',glyph('rain')+'<span>'+tr('Rain','雨声')+'</span>','r-sound')}${chatBtn()}</div>
       </div>
       <div class="r-sides">${act('left',glyph('left',21),'r-left')}${act('right',glyph('right',21),'r-right')}</div>
       <div class="r-bottom">
