@@ -129,9 +129,27 @@ body:has(.attic-modal[open]){overflow:hidden}
 .r-object .r-primary:active{transform:translateY(1px)}
 .r-detail{color:#d5ccba;letter-spacing:.05em;font-size:.89rem;line-height:1.85;margin:17px auto 0;text-align:center;text-wrap:pretty}
 .r-prose{color:#f3ece1;font:400 1.15rem/1.9 var(--serif);padding:2px 4% 12px;text-align:center;text-wrap:pretty}
-.r-wxphoto+.r-prose{font:400 1rem/1.7 var(--sans);text-wrap:balance}
-.r-wxphoto{display:flex;align-items:center;align-self:stretch;aspect-ratio:2.18;min-height:124px;background:linear-gradient(90deg,#0513276e,transparent 74%),url(attic/blue-hour.webp) center/cover;padding-left:8%;margin-bottom:8px}
-.r-wxphoto span{font:400 clamp(2rem,4.3vw,3.05rem)/1.45 var(--serif);letter-spacing:.2em;text-shadow:0 1px 8px #0a161c69;user-select:text}
+.attic-modal[data-view=wechat]{width:min(92vw,448px)}
+.attic-modal[data-view=wechat] .r-object{margin-top:18px;gap:17px}
+.r-wxphoto{display:flex;align-items:center;align-self:stretch;height:clamp(90px,15dvh,134px);background:linear-gradient(90deg,#0513276e,transparent 74%),url(attic/blue-hour.webp) center 51%/cover;padding-left:8%}
+.r-wxphoto span{font:400 clamp(1.9rem,6vw,2.45rem)/1.4 var(--serif);letter-spacing:.2em;text-shadow:0 1px 8px #0a161c69;user-select:text;-webkit-user-select:text}
+.r-wxcode{margin:4px 0 0;text-align:center;max-width:100%}
+.r-wxcode img{display:block;margin:auto;width:238px;max-width:100%;height:auto;background:white;color:#151515;-webkit-touch-callout:default}
+.r-wxcode figcaption{color:var(--ash);font:400 .95rem/1.55 var(--sans);letter-spacing:.035em;margin-top:11px}
+.r-wxactions{display:flex;align-items:center;justify-content:center;gap:6px 23px;flex-wrap:wrap;width:100%}
+.r-wxactions .r-primary{padding-inline:20px;gap:7px}
+.r-wxactions .r-plain{letter-spacing:.025em}
+@media(max-width:380px){
+ .r-wxactions{gap:6px 16px}
+ .r-wxactions .r-primary{padding-inline:12px}
+ .r-wxactions:lang(en){flex-direction:column}
+}
+@media(max-height:620px){
+ .attic-modal[data-view=wechat] .r-inner{padding-block:5px 14px}
+ .attic-modal[data-view=wechat] .r-object{gap:10px;margin-top:10px}
+ .r-wxphoto{height:66px}
+ .r-wxphoto span{font-size:1.55rem}
+}
 .r-prose b{font-weight:400;color:var(--amber);user-select:text}
 /* The print, its reverse, and its second appearance against the lamp. */
 .r-flip,.r-lit{width:min(90%,278px,39dvh);min-width:180px;aspect-ratio:.84;position:relative;perspective:1100px;margin:5px auto 19px;transform:rotate(-3deg)}

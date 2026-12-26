@@ -193,9 +193,17 @@ const attic=(()=>{
   }
   function wechat(){
     const name=tr('WeChat Official Account','微信公众号')
+    // The QR code links to a post, not the account's follow page.
+    const article='https://mp.weixin.qq.com/s?__biz=MzY5MDMzNzY1MA==&mid=2247483685&idx=1&sn=3d5adc7574f12bc0ebf0aec664465dd3&clicktag=&scene=319&fromweappid=&nearchildidx=0&nearchildpercent=0&subscene=1'
     show('wechat',name,`<div class="r-wxphoto"><span lang="zh-CN" id="r-name">忘醒键</span></div>
-      <div class="r-prose">${tr('Search for <b lang="zh-CN">忘醒键</b> under Official Accounts in WeChat.','在微信「搜一搜」中选择「公众号」，搜索「忘醒键」。')}</div>
-      ${act('copy',tr('Copy account name','复制公众号名称'),'r-primary')}
+      <figure class="r-wxcode">
+        <img src="attic/wangxingjian-article.webp" width="238" height="234" alt="${tr('QR code for a WeChat article by 忘醒键','忘醒键公众号文章二维码')}">
+        <figcaption>${tr('Scan with WeChat to read the article.','用微信扫码读文章')}</figcaption>
+      </figure>
+      <div class="r-wxactions">
+        <a class="r-primary" href="${article.replaceAll('&','&amp;')}" target="_blank" rel="noopener noreferrer">${tr('Open article','打开文章')}<span aria-hidden="true">↗</span></a>
+        ${act('copy',tr('Copy account name','复制公众号名称'),'r-plain')}
+      </div>
       ${returnTo==='archive'?act('archive',tr('Back to the index','回到目录'),'r-plain'):''}`)
   }
   async function copyName(button){
