@@ -264,3 +264,17 @@ html[data-page=tide] .page{width:100%;min-height:0;height:100vh;height:100dvh}
 .tm-slot:not(.blank):hover:before,.tm-slot:focus-visible:before{content:attr(aria-label);position:absolute;bottom:calc(100% + 8px);color:#ffedc3;font-size:.93rem;white-space:nowrap;padding:4px 12px;background:#102522ef;border:1px solid #c7a56d}
 @media(hover:none){.tm-slot:not(.blank):hover:before{display:none}}
 
+/* Camera at the upper edge of the study window */
+.attic-portal>.film-link{top:calc(var(--inset) * .6);right:var(--inset);left:auto;bottom:auto;transform:none;white-space:nowrap;font-size:.87rem;letter-spacing:.035em;color:#ffe6ad;text-shadow:0 1px 6px #010b14,0 1px 12px #010b14;gap:7px}
+.r-top .film-link{white-space:nowrap}
+@media(max-width:1140px){
+ .r-top>div{gap:7px}
+ .r-top .tide-link{font-size:0;gap:0;min-width:38px;justify-content:center}
+}
+@media(max-width:520px){
+ .attic-portal>.film-link{top:4px;font-size:.81rem}
+ .r-top>div{gap:0}
+ .r-top>div :is(button,a){min-width:34px;justify-content:center}
+ .r-top h1{font-size:1.02rem;letter-spacing:.18em}
+}
+@media(max-width:400px){.r-top .r-back{font-size:0;gap:0}.r-top>div :is(button,a){min-width:31px}}
