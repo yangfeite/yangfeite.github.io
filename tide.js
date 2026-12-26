@@ -4,25 +4,25 @@ const tide=(()=>{
   const art=tideArt, stamps=[1,0,2,3], code=[2,1,0,2,0]
   const zones=[
     {name:['Post office','邮局'],file:'post',points:{
-      letter:[49.4,65.25,14,9,'Envelope','信封'],
-      cabinet:[18,55,22,66,'Sorting cabinet','分信柜'],
-      box:[85,57,15,61,'Postbox','红邮筒'],
-      view:[50,30,33,45,'Window','窗户'],
-      moth:[86.5,17,10,13,'White moth','白蛾'],
-      pen:[66,53,8,18,'Quill','羽毛笔']
+      letter:[50.4,65.6,14,11,'Envelope','信封'],
+      cabinet:[18.5,52,25,57,'Sorting cabinet','分信柜'],
+      box:[87.5,59,15,61,'Postbox','红邮筒'],
+      view:[53,32,27,48,'Window','拱窗'],
+      moth:[86,15,16,21,'White moth','白蛾'],
+      pen:[73,59,10,18,'Quill','羽毛笔']
     }},
     {name:['Pier','栈桥'],file:'jetty',points:{
-      scope:[20,36,27,22,'Telescope','望远镜'],
-      boat:[47.6,82,17,15,'Paper boat','纸船'],
-      bell:[83.5,32,14,37,'Ship’s bell','铜钟'],
-      water:[51,61,35,20,'Tide pools','潮水'],
-      tower:[50.4,35,11,25,'Lighthouse','灯塔']
+      scope:[20,34,28,28,'Telescope','望远镜'],
+      boat:[46.8,83,19,17,'Paper boat','纸船'],
+      bell:[83.5,32,14,40,'Ship’s bell','铜钟'],
+      water:[51,62,34,21,'Tide pools','潮水'],
+      tower:[51,34,12,29,'Lighthouse','灯塔']
     }},
     {name:['Glasshouse','温室'],file:'glass',points:{
-      can:[17,48,23,27,'Watering can','水壶'],
-      glass:[50,42,22,47,'Glass dome','玻璃罩'],
-      bath:[84,56,22,20,'Basin','石盆'],
-      drawer:[50,72,16,9,'Small drawer','小抽屉']
+      can:[17,47,20,25,'Watering can','水壶'],
+      glass:[50,45,24,44,'Glass dome','玻璃罩'],
+      bath:[84.5,56,22,26,'Basin','石盆'],
+      drawer:[50,76,20,9,'Small drawer','小抽屉']
     }}
   ]
   const items={
@@ -87,7 +87,7 @@ const tide=(()=>{
   }
   const inFocus=n=>Math.abs(n-68)<=5
   const background=s=>s.sent?'sent':s.zone===0&&s.letter?'empty':s.zone===1&&s.low?'low':s.zone===2&&s.freed?'free':zones[s.zone].file
-  const visible=(s,k)=>!(k==='letter'&&s.letter||k==='boat'&&(s.low||s.boat)||k==='can'&&s.can)
+  const visible=(s,k)=>!(k==='letter'&&s.letter||k==='boat'&&s.low||k==='can'&&s.can)
   const slotName=(s,k)=>k==='can'&&s.full?tr('Moon water','一壶月光'):k==='letter'&&s.stuck?tr('Stamped letter','已贴邮票的信'):items[k][lang]
   const slotArt=(s,k)=>art.item(k)+(k==='can'&&s.full?art.item('drop'):k==='letter'&&s.stuck?art.item('stamp'):'')
   const act=(id,html,cls='',name='')=>`<button type="button" data-tm="${id}" class="${cls}"${name?' aria-label="'+name+'" title="'+name+'"':''}>${html}</button>`
@@ -208,8 +208,9 @@ const tide=(()=>{
   }
   function paint(){
     const z=zones[s.zone],wall=node('.tm-wall'),artKey=background(s)
-    wall.innerHTML=`<div class="tm-bg" role="img" aria-label="${s.sent?tr('A paper boat sails out of the window into the sunrise.','晨光中，纸船载着白蛾飞出邮局的窗户。'):z.name[lang]}" data-stage="${artKey}">${tideScene.draw(s)}</div>
-      ${s.sent?'':Object.entries(z.points).filter(([k])=>visible(s,k)).map(([k,[x,y,w,h,en,zh]])=>`<button class="tm-object${k==='glass'&&s.freed?' on-table':''}" data-tm="${k}" aria-label="${tr(en,zh)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><i></i><span>${tr(en,zh)}</span></button>`).join('')}
+    wall.innerHTML=`<img class="tm-bg" alt="${s.sent?tr('A paper boat sails out of the window into the sunrise.','晨光中，纸船载着白蛾飞出邮局的窗户。'):z.name[lang]}" width="1672" height="941" src="tide/${artKey}.webp" draggable="false" fetchpriority="high">
+      ${s.zone===2&&s.can&&!s.freed?'<img class="tm-bg tm-no-can" alt="" src="tide/free.webp">':''}
+      ${s.sent?'':Object.entries(z.points).filter(([k])=>visible(s,k)).map(([k,[x,y,w,h,en,zh]])=>`<button class="tm-object" data-tm="${k}" aria-label="${tr(en,zh)}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"><i></i><span>${tr(en,zh)}</span></button>`).join('')}
       ${s.zone===2&&s.freed&&!s.stamp?'<span class="tm-floating">'+art.item('stamp')+'</span>':''}`
     host.classList.toggle('delivered',s.sent)
     node('.tm-edges').hidden=s.sent
@@ -298,7 +299,7 @@ const tide=(()=>{
         tr('There is an empty ring where the eyepiece should be.','目镜的位置只剩一圈铜框。'))
       return
     }
-    show('scope',tr('Through the lens','镜片之后'),`<div class="tm-view"><div class="tm-distant">${tideScene.throughGlass()}</div><div class="tm-reticle"></div></div>
+    show('scope',tr('Through the lens','镜片之后'),`<div class="tm-view"><div class="tm-distant"></div><div class="tm-reticle"></div></div>
         <label class="tm-focus">${tr('Focus','调焦')}<input type="range" id="tm-focus" min="0" max="100" value="${s.focus}"></label>
         ${signals()}`)
     focusDial(s.focus)
@@ -344,7 +345,7 @@ const tide=(()=>{
   }
   function viewStamp(){
     if(!s.freed){
-      show('glass',tr('Under the glass','玻璃罩下'),`<div class="tm-specimen">${tideScene.specimen()}</div>`,
+      show('glass',tr('Under the glass','玻璃罩下'),`<div class="tm-specimen"></div>`,
         tr('The inscription reads, “Put my reflection back together.”','底座刻着一行字。「把我在水里的影子拼好。」'));return
     }
     show('glass',tr('A moth stamp','白蛾邮票'),
@@ -379,7 +380,6 @@ const tide=(()=>{
   function help(){
     const hints=[
       [!s.letter,'Take the sealed envelope from the middle of the post office counter.','取下邮局柜台中央那封带火漆的信。'],
-      [s.boat&&!s.chart&&!s.open,'Open the folded paper in your inventory.','点物品栏里的纸船，沿着折痕打开。'],
       [!s.chart&&!s.open,'At the pier, unfold the white paper boat on the planks.','栈桥的木板上有只纸船。拿起来，沿折痕展开。'],
       [!s.open,'Match the punched holes to the cabinet dials. Set Moon, Sun, Leaf, Drop and pull.','把纸上图案的小孔和柜锁上的点数对应起来。依次调成月亮、太阳、叶子、水滴，再拉把手。'],
       [!s.lens,'Take the blue lens out of the sorting cabinet.','打开分信柜，把蓝镜片带走。'],
@@ -444,13 +444,12 @@ const tide=(()=>{
         clue().textContent=tr('The dial clicks into place.','铜盘咔哒一声。')
         break
       case 'test':
-        if(s.open){paint();cabinet()}
+        if(s.open)cabinet()
         else clue().textContent=tr('Still locked. Compare the perforations and the dials.','没有拉开。再对照一下纸上的小孔。')
         break
       case 'takeLens':finish(tr('You found a blue lens.','得到了蓝镜片。'));break
-      case 'boat':paint();chart();break
-      case 'unfold':controls();chart();break
-      case 'scope':case 'fit':choice='';if(id==='fit')paint();else controls();telescope();break
+      case 'boat':case 'unfold':controls();chart();break
+      case 'scope':case 'fit':choice='';controls();telescope();break
       case 'tower':toast(tr('The light is blinking in a pattern. Look closer.','灯塔在有规律地闪烁。得想办法看近一点。'));break
       case 'bell':bell();break
       case 'ring':
@@ -468,7 +467,7 @@ const tide=(()=>{
       case 'fill':finish(tr('The moon is in the can.','一壶月光。'));break
       case 'glass':viewStamp();break
       case 'drawer':show('drawer',tr('A note in the drawer','抽屉里的便笺'),`<div class="tm-copy">${tr('“When the tide bell rings, fetch a can of moonlight from the shallows. Fill the basin. Turn the water, never the glass.”','「等潮汐钟响过，去浅滩舀一壶月光，盛在石盆里。转动水面，别碰玻璃。」')}</div>${go('close',tr('Put it back','放回抽屉'))}`);break
-      case 'bath':case 'pour':choice='';if(id==='pour')paint();else controls();bowl();break
+      case 'bath':case 'pour':choice='';controls();bowl();break
       case 'spin':
         const ring=box.querySelectorAll('.tm-segment')[i]
         ring.style.transform='rotate('+(parseInt(ring.style.transform.slice(7),10)+90)+'deg)'

@@ -239,7 +239,7 @@ function render(resetScroll=true){
   const e=lookup(page)
   if(!e&&!Object.hasOwn(labels,page))page='home'
   root.dataset.page=page
-  $('meta[name=theme-color]').content=page==='tide'?'#222635':page==='room'?'#121312':'#faf9f4'
+  $('meta[name=theme-color]').content=page==='tide'?'#102b29':page==='room'?'#121312':'#faf9f4'
   root.dataset.mode=mode
   root.lang=lang?'zh-CN':'en'
   document.title=(page==='home'?'':(e?e.title:labels[page])[lang]+' · ')+'Feite Yang · 杨非特'
