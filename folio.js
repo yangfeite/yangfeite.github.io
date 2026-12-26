@@ -7,7 +7,7 @@ function folioHome(){
       <p class="uni">${tr('Undergraduate at <a href="#about">Tsinghua University</a><br>Mathematics and Physics · Industrial Engineering','<a href="#about">清华大学</a>未央书院本科生<br>数理基础科学与工业工程')}</p>
     </div>
     <div>
-      <p class="statement">${tr('I study first-order optimization. How fast can a gradient method go?', '我从几何出发，研究一阶算法的极限。<br>步子迈大一点，会走得更快吗？')}</p>
+      <p class="statement">${homeStatement()}</p>
       <div class="links"><a class="icon-link" href="#cv">${icon('file',18)}${tr('CV','个人简历')}</a>${github()}<a class="icon-link" href="#about">${icon('user',18)}${tr('About me','关于我')}</a></div>
     </div>
   </div>

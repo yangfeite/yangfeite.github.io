@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s)
 const root=document.documentElement, main=$('main')
 const params=new URLSearchParams(location.search)
-let lang=params.get('lang')==='en'?0:1
+let lang=/^zh(?:-CN)?$/i.test(params.get('lang'))?1:0
 const modes={folio:['Folio','文集版'],lab:['Math lab','数学实验室'],scholar:['Scholar','经典学者'],study:['Study','个人书房']}
 let mode=Object.hasOwn(modes,params.get('style'))?params.get('style'):'folio'
 const tr=(en,zh)=>lang?zh:en
@@ -88,10 +88,14 @@ function section(type){
   const list=entries.filter(e=>projects?e.kind==='research':e.kind!=='research')
   return `<section class="${type}"><div class="section-top"><h2>${projects?tr('Selected research','研究选题'):labels.notebook[lang]}</h2><a class="quiet" href="#${type}" aria-label="${tr('View all ','查看全部')+labels[type][lang]}">${tr('View all','查看全部')}</a></div>${list.slice(0,projects?2:4).map(e=>row(e,!projects)).join('')}</section>`
 }
+function homeStatement(){
+  return tr('My interest in geometry led me to optimization. I’m now exploring how algorithms learn and make decisions with limited information.',
+    '我对优化的兴趣始于几何。现在我想弄清楚，算法如何利用有限的信息学习和做出决策。')
+}
 function intro(){
   return `<div class="intro"><h1>${names()}</h1>
     <p>${tr('I study mathematics, physics and industrial engineering at <a href="#about">Tsinghua University</a>.','我在<a href="#about">清华大学</a>未央书院读本科，学习数理基础科学与工业工程。')}</p>
-    <p>${tr('I study first-order optimization. How do limited information and computation shape what algorithms learn and how they decide?','我从一阶优化算法出发，想理解智能背后的数学。信息和计算资源有限时，算法如何学习、如何决策？')}</p>
+    <p>${homeStatement()}</p>
     <div class="links"><a class="icon-link" href="#cv">${icon('file',19)}${tr('CV','简历')}</a>${github()}<a class="icon-link" href="#about">${icon('user',19)}${tr('About me','关于我')}</a></div>
   </div>`
 }
