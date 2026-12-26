@@ -10,7 +10,17 @@ const attic=(()=>{
     computer:[71.6,54,17,24,'Computer','电脑'],
     letter:[52,76.3,14,6.5,'Letter paper','桌上的信纸']
   }
-  // Editorial slots. Fill each pages array with [English, Chinese] title and body pairs.
+  // Published WeChat links. Only add title, date and paragraphs when sourced.
+  const posts=[
+    {
+      url:'https://mp.weixin.qq.com/s?__biz=MzY5MDMzNzY1MA==&mid=2247483685&idx=1&sn=3d5adc7574f12bc0ebf0aec664465dd3&clicktag=&scene=319&fromweappid=&nearchildidx=0&nearchildpercent=0&subscene=1',
+      qr:'attic/wangxingjian-article.webp'
+    }
+  ]
+  const postLabel=()=>tr('WeChat archive','公众号旧文')
+  const fileNumber=i=>String(i+1).padStart(2,'0')
+  const escapeText=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+  // The three personal folders keep their original bilingual title and body fields.
   const shelves=[
     {name:['Small days','日常'],pages:[]},
     {name:['People','人与人'],pages:[]},
@@ -203,7 +213,7 @@ const attic=(()=>{
         <a class="r-primary" href="${profileUrl.replaceAll('&','&amp;')}" target="_blank" rel="noopener noreferrer">${tr('Open WeChat profile','打开公众号主页')}<span aria-hidden="true">↗</span></a>
         ${act('copy',tr('Copy account name','复制公众号名称'),'r-plain')}
       </div>
-      ${returnTo==='archive'?act('archive',tr('Back to the index','回到目录'),'r-plain'):''}`)
+      ${returnTo?act(returnTo,returnTo==='archive'?tr('Back to the index','回到目录'):tr('Back to the archive','返回旧文'),'r-plain'):''}`)
   }
   async function copyName(button){
     const manual=()=>{
@@ -323,9 +333,37 @@ const attic=(()=>{
   function archive(){
     show('archive',tr('Personal writings','私人随笔'),`<div class="r-crt">
       <div class="r-console"><div>忘醒键<span>_</span></div>
+      ${act('posts',glyph('folder',20)+postLabel()+'<small>'+String(posts.length).padStart(2,'0')+'</small>','r-post-folder')}
       ${shelves.map(({name,pages},i)=>act('folder.'+i,glyph('folder',20)+name[lang]+'<small>'+String(pages.length).padStart(2,'0')+'</small>')).join('')}
       </div></div>
       ${chatBtn()}${plain('letter',tr('Write a letter to yourself','给自己写一封信'))}`)
+  }
+  function postIndex(){
+    if(posts.length===1){readPost(0);return}
+    const rows=posts.map((post,i)=>act('post.'+i,
+      '<small>'+fileNumber(i)+'</small><span lang="zh-CN">'+escapeText(post.title||'忘醒键')+'</span>'+
+      (post.date?'<time>'+escapeText(post.date)+'</time>':''),'r-post-row')).join('')
+    show('posts',postLabel(),`<div class="r-crt"><div class="r-console">
+      <div>忘醒键<span>_</span></div>${rows}</div></div>
+      <div class="r-items">${plain('archive',tr('Index','返回目录'))}${chatBtn()}</div>`)
+  }
+  function readPost(i){
+    const post=posts[i]
+    if(!post)return
+    const body=(post.paragraphs||[]).map(p=>'<p>'+escapeText(p)+'</p>').join('')
+    const title=post.title?'<h3 lang="zh-CN">'+escapeText(post.title)+'</h3>':''
+    const date=post.date?'<time>'+escapeText(post.date)+'</time>':''
+    const code=post.qr?`<figure class="r-post-code">
+      <img src="${escapeText(post.qr)}" alt="${tr('QR code for this article','这篇文章的二维码')}" width="238" height="234">
+      <figcaption>${tr('Scan with WeChat to read','用微信扫码阅读原文')}</figcaption></figure>`:''
+    show('post',postLabel(),`<article class="r-printout">
+      <div class="r-imprint"><span lang="zh-CN">忘醒键</span>${date}<small>NO. ${fileNumber(i)}</small></div>
+      ${title}${body?'<div class="r-post-text" lang="zh-CN">'+body+'</div>':''}${code}
+      <a href="${escapeText(post.url)}" class="r-source" rel="noopener noreferrer" target="_blank">${tr('Read on WeChat','打开微信原文')}<span aria-hidden="true">↗</span></a>
+      </article><div class="r-items">
+      ${posts.length>1?plain('posts',tr('All entries','返回旧文列表')):plain('archive',tr('Index','返回目录'))}
+      ${plain('wechat',tr('More on WeChat','去公众号看更多'))}</div>`)
+    dialog.dataset.post=String(i)
   }
   function folder(i){
     const shelf=shelves[i]
@@ -370,7 +408,9 @@ const attic=(()=>{
     const [id,a,b]=action.split('.')
     switch(id){
       case 'close':sync();dialog.close();break
-      case 'wechat':returnTo=['archive','folder'].includes(current)?'archive':'';wechat();break
+      case 'wechat':
+        returnTo=current==='post'?'post.'+dialog.dataset.post:current==='posts'?'posts':['archive','folder'].includes(current)?'archive':''
+        wechat();break
       case 'copy':copyName(button);break
       case 'sound':toggleRain();break
       case 'left':case 'right':look(id==='left'?-1:1);break
@@ -399,6 +439,8 @@ const attic=(()=>{
       case 'wake':state.awake=true;sync();archive();break
       case 'computer':keyboard();break
       case 'archive':archive();break
+      case 'posts':postIndex();break
+      case 'post':readPost(+a);break
       case 'folder':folder(+a);break
       case 'page':{
         const page=shelves[a].pages[b]
