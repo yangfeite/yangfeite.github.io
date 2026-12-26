@@ -96,14 +96,14 @@ const tide=(()=>{
   const small=(id,txt)=>act(id,txt,'tm-alt')
   const drawing=(id,html,name)=>act(id,html,'tm-drawing',name)
   const node=q=>document.querySelector(q)
-  let s,controller,box,scroll,host,player,noise,observer,light=false,memory='',returnPoint,reminder,choice=''
+  let s,controller,box,scroll,host,score,observer,light=false,memory='',returnPoint,reminder,choice=''
   function save(){try{localStorage.setItem(SAVE,JSON.stringify(s))}catch{}}
   function on(el,event,handler){el.addEventListener(event,handler,{signal:controller.signal})}
   function leave(){
     controller?.abort();observer?.disconnect()
-    clearTimeout(reminder);player?.pause();noise?.pause()
+    clearTimeout(reminder);score?.destroy()
     if(box?.open)box.close()
-    box=host=scroll=observer=player=noise=null
+    box=host=scroll=observer=score=null
     choice=''
     light=false
   }
@@ -114,7 +114,7 @@ const tide=(()=>{
       <div class="tm-top">
         <a href="#room" aria-label="${tr('Return to the study','回到雨夜书房')}" class="tm-exit">${art.mark('exit')}<span>${tr('Study','忘醒键')}</span></a>
         <h1>${art.item('moth')}<span>${tr('Tidal Post','退潮邮局')}</span></h1>
-        <div class="tm-tools">${ico('sound','mute',tr('Sea and bell sounds','海浪与钟声'))}${ico('help','hint',tr('Hint','提示'))}${ico('reset','restart',tr('Replay','重新开始'))}</div>
+        <div class="tm-tools">${ico('sound','mute',tr('Music, sea and bells','配乐、海浪与钟声'))}${ico('help','hint',tr('Hint','提示'))}${ico('reset','restart',tr('Replay','重新开始'))}</div>
       </div>
       <div class="tm-stage">
         <div class="tm-scroll"><div class="tm-wall"></div></div>
@@ -127,10 +127,12 @@ const tide=(()=>{
       <audio preload="none" loop src="tide/sea.mp3"></audio><audio preload="none" src="tide/bell.mp3"></audio>
     </div>`
     host=node('.tidal');box=node('.tm-dialog');scroll=node('.tm-scroll')
-    ;[player,noise]=host.querySelectorAll('audio')
-    player.volume=.72;noise.volume=.48
+    const [player,noise]=host.querySelectorAll('audio')
+    noise.volume=.48
     const sound=node('[data-tm=sound]')
     sound.setAttribute('aria-pressed','false')
+    score=createTideScore(player,noise,sound,()=>toast(tr('Some audio could not be loaded.','部分声音未能加载。')))
+    on(document,'visibilitychange',score.update)
     on(main,'click',e=>{
       if(e.target===box){box.close();return}
       const control=e.target.closest('[data-tm]')
@@ -207,6 +209,7 @@ const tide=(()=>{
     host.classList.toggle('lit',light)
   }
   function paint(){
+    score.change(s.sent?3:s.zone)
     const z=zones[s.zone],wall=node('.tm-wall'),artKey=background(s)
     wall.innerHTML=`<img class="tm-bg" alt="${s.sent?tr('A paper boat sails out of the window into the sunrise.','晨光中，纸船载着白蛾飞出邮局的窗户。'):z.name[lang]}" width="1672" height="941" src="tide/${artKey}.webp" draggable="false" fetchpriority="high">
       ${s.zone===2&&s.can&&!s.freed?'<img class="tm-bg tm-no-can" alt="" src="tide/free.webp">':''}
@@ -397,17 +400,6 @@ const tide=(()=>{
     show('help',tr('A whispered hint','一点提示'),`<div class="tm-copy">${hint[lang+1]}${hint===hints[9]?s.rings.map(v=>(4-v)%4).join('、')+tr(' times.',' 次。'):''}</div>
       ${go('close',tr('Back','继续探索'))}`,tr('Use the eye to reveal objects. On a narrow screen, swipe to look around.','用眼睛图标标记物件。窄屏下可左右滑动画面。'))
   }
-  function toggleAudio(b){
-    const el=player
-    const mark=on=>{b.innerHTML=art.mark(on?'sound':'mute');b.setAttribute('aria-pressed',String(on))}
-    if(!el.paused){el.pause();noise.pause();mark(false);return}
-    el.play().then(()=>mark(!el.paused)).catch(()=>{if(el===player)toast(tr('Sound is unavailable.','未能开启声音。'))})
-  }
-  function strike(n){
-    if(player.paused)return
-    noise.currentTime=0;noise.preservesPitch=false
-    noise.playbackRate=[.69,.86,1.05][n];noise.play().catch(()=>{})
-  }
 
   function press(action,btn){
     const [id,arg]=action.split('.'),i=Number(arg)
@@ -416,14 +408,14 @@ const tide=(()=>{
     switch(id){
       case 'next':case 'prev':stepAcross(id==='next'?1:-1);break
       case 'zone':jump(i);break
-      case 'sound':toggleAudio(btn);break
+      case 'sound':score.toggle();break
       case 'list':light=!light;controls();break
       case 'close':box.close();break
       case 'help':help();break
       case 'use':select(arg);break
       case 'reset':show('reset',tr('Start again?','从头再来？'),`<div class="tm-copy">${tr('This will erase the current puzzle progress and the line on your letter.','这会清空这次的解谜进度和信上的留言。')}</div>
         <div class="tm-row">${small('close',tr('Cancel','取消'))}${go('again',tr('Start again','重新开始'))}</div>`);break
-      case 'again':memory='';s=fresh();light=false;finish();center();break
+      case 'again':memory='';s=fresh();light=false;score.change(0,true);finish();center();break
       case 'pen':
         if(!s.letter)toast(tr('Pick up the envelope first.','先拿起柜台上的信。'))
         else{envelope();node('#tm-memory').focus()}
@@ -453,7 +445,7 @@ const tide=(()=>{
       case 'tower':toast(tr('The light is blinking in a pattern. Look closer.','灯塔在有规律地闪烁。得想办法看近一点。'));break
       case 'bell':bell();break
       case 'ring':
-        strike(i)
+        score.strike(i)
         if(s.low){finish(tr('A long sigh. The tide recedes.','海面轻轻叹了口气。潮退了。'));break}
         if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
           node('.tm-bronze').animate([{rotate:'0deg'},{rotate:'-13deg'},{rotate:'10deg'},{rotate:'0deg'}],{duration:460})
