@@ -103,6 +103,9 @@ footer div{gap:24px}
 .inner>p,.explain p,dl{font-size:1.13rem;line-height:1.74;margin:1em 0}
 .inner .lead{font-size:1.22rem;margin:1em 0 2em;color:var(--muted)}
 .listing{width:min(100%,850px)}
+.empty-list{padding:2rem 0;border-top:1px solid var(--line)}
+@media(min-width:801px){[data-mode=folio] .empty-list{text-align:center}}
+.section-top h2 a span{font-size:.65em;color:var(--green);vertical-align:.1em}
 .listing .project{gap:34px;padding:29px 0}
 .listing .project h3{font-size:1.78rem}
 .listing .project p{font-size:1.1rem}

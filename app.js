@@ -16,6 +16,18 @@ const desc={
   writing:['Short essays on doing mathematics, work, and everyday life.','关于做数学、劳动与日常生活的短文。'],
   notebook:['Mathematical notes and short personal essays.','一些数学笔记和个人随笔。']
 }
+const formerPages={turn:'notes',step:'notes',observation:'notes',proof:'writing',factory:'writing'}
+function emptyShelf(type){
+  return `<div class="section-top"><h2><a href="#${type}">${labels[type][lang]} <span aria-hidden="true">→</span></a></h2></div><small>${desc[type][lang]}</small>`
+}
+function emptyList(type){
+  const text={
+    notes:tr('No notes published yet.','暂无笔记。'),
+    writing:tr('No essays published yet.','暂无随笔。'),
+    notebook:tr('No entries published yet.','暂无笔记或随笔。')
+  }
+  return `<small class="empty-list">${text[type]}</small>`
+}
 const icons={
   folio:'<rect x="3" y="4" width="18" height="16" rx="1.6"/><path d="M3 9h18M10 9v11"/>',
   down:'<path d="m6 9 6 6 6-6"/>',
@@ -86,6 +98,7 @@ function row(e,brief=false){
 function section(type){
   const projects=type==='research'
   const list=entries.filter(e=>projects?e.kind==='research':e.kind!=='research')
+  if(!list.length&&!projects)return `<section class="${type}">${emptyShelf(type)}</section>`
   return `<section class="${type}"><div class="section-top"><h2>${projects?tr('Selected research','研究选题'):labels.notebook[lang]}</h2><a class="quiet" href="#${type}" aria-label="${tr('View all ','查看全部')+labels[type][lang]}">${tr('View all','查看全部')}</a></div>${list.slice(0,projects?2:4).map(e=>row(e,!projects)).join('')}</section>`
 }
 function homeStatement(){
@@ -100,32 +113,35 @@ function intro(){
   </div>`
 }
 const questions=[
-  ['network','Can step sizes change which solution a neural network finds?','只改变步长，神经网络最终学到的解会不同吗？'],
-  ['observation','After seeing one gradient, how much of a function is still hidden?','看见一个梯度之后，函数还有多少信息是未知的？'],
-  ['factory','Once an algorithm has drawn up a shift schedule, who can change it?','算法排好班之后，谁能改动这张表？']
+  ['network','Can step sizes change which solution a neural network finds?','只改变步长，神经网络最终学到的解会不同吗？']
 ]
 const quiz=()=>`<section class="questions"><h2>${tr('Questions on my mind','最近在想')}</h2><div>${questions.map(q=>'<a href="#'+q[0]+'">'+q[lang+1]+'</a>').join('')}</div></section>`
 function home(){
   if(mode==='folio')return folioHome()
   const [a,b]=mode==='study'?['notebook','research']:['research','notebook']
-  if(mode==='study')return `<div class="hero">${intro()}</div><section class="reading"><div><small>${tr('From the notebook · Draft','随笔选读 · 草稿')}</small><h2><a href="#proof">${lookup('proof').title[lang]}</a></h2><p>${lookup('proof').body[0][lang]}</p><a class="quiet" href="#proof">${tr('Read the essay','阅读全文')}</a></div>${figure('orbit')}</section><div class="columns">${section(a)+section(b)}</div>`
-  return `<div class="hero">${intro()}</div><div class="columns">${section(a)+section(b)}</div>${quiz()}`
+  const essay=entries.find(e=>e.kind==='writing')
+  const reading=mode==='study'&&essay?`<section class="reading"><div><small>${tr('From the notebook','随笔选读')}</small><h2><a href="#${essay.id}">${essay.title[lang]}</a></h2><p>${essay.body[0][lang]}</p><a class="quiet" href="#${essay.id}">${tr('Read the essay','阅读全文')}</a></div>${figure(essay.art)}</section>`:''
+  return `<div class="hero">${intro()}</div>${reading}<div class="columns">${section(a)+section(b)}</div>${mode==='study'?'':quiz()}`
 }
 function listing(type){
   if(mode==='folio')return titlePage(type)
   const list=entries.filter(e=>type==='notebook'?e.kind!=='research':e.kind===type)
-  return `<div class="inner listing"><h1>${labels[type][lang]}</h1><p class="lead">${desc[type][lang]}</p>${type==='research'?topicIndex()+paperCitation():list.map(e=>row(e)).join('')}</div>`
+  return `<div class="inner listing"><h1>${labels[type][lang]}</h1><p class="lead">${desc[type][lang]}</p>${type==='research'?topicIndex()+paperCitation():list.length?list.map(e=>row(e)).join(''):emptyList(type)}</div>`
 }
 const lookup=id=>entries.find(e=>e.id===id)
+function relatedLink(e){
+  const title=e.related==='atlas'?tr('Optimization Atlas · Gradient descent','优化图谱 · 梯度下降'):lookup(e.related)?.title[lang]
+  if(!title)return ''
+  return `<aside><small>${tr(mode==='folio'?'Read next':'Related','相关阅读')}</small><a href="#${e.related}">${title}</a></aside>`
+}
 function article(e){
   if(mode==='folio')return folioArticle(e)
-  const tgt=lookup(e.related)
-  return `<article class="inner"><div class="eyebrow"><a class="quiet" href="#${e.kind}">${labels[e.kind][lang]}</a><span>${e.kind==='research'?statusOf(e):tr('Draft','草稿')}</span></div>
+  return `<article class="inner"><div class="eyebrow"><a class="quiet" href="#${e.kind}">${labels[e.kind][lang]}</a>${e.kind==='research'?'<span>'+statusOf(e)+'</span>':''}</div>
     <h1>${e.title[lang]}</h1>
     ${e.kind==='research'?`<p class="lead">${e.intro[lang]}</p>`:''}
     ${e.body.map(p=>p[2]==='formula'?'<div class="formula">'+p[lang]+'</div>':p[2]==='heading'?'<h2>'+p[lang]+'</h2>':'<p>'+p[lang]+'</p>').join('')}
     ${e.id==='dimension'?paperCitation():''}
-    <aside><small>${tr('Related','相关阅读')}</small><a href="#${e.related}">${tgt?tgt.title[lang]:tr('Optimization Atlas · Gradient descent','优化图谱 · 梯度下降')}</a></aside></article>`
+    ${relatedLink(e)}</article>`
 }
 function about(cv){
   if(cv)return cvPage()
@@ -237,6 +253,10 @@ function render(resetScroll=true){
   stop()
   let page=location.hash.slice(1)||'home'
   const e=lookup(page)
+  if(!e&&Object.hasOwn(formerPages,page)){
+    page=formerPages[page]
+    history.replaceState(history.state,'','#'+page)
+  }
   if(!e&&!Object.hasOwn(labels,page))page='home'
   root.dataset.page=page
   $('meta[name=theme-color]').content=page==='tide'?'#102b29':page==='room'?'#121312':'#faf9f4'

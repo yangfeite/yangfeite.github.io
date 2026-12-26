@@ -1,6 +1,7 @@
 // Editorial layouts use the same articles, routes and experiment as the three original views.
 function folioHome(){
-  const proof=lookup('proof')
+  const essay=entries.find(e=>e.kind==='writing')
+  const notes=entries.filter(e=>e.kind==='notes')
   return `<div class="opening byline">
     <div>
       <h1>${tr('Feite Yang','杨非特')}</h1>
@@ -16,13 +17,10 @@ function folioHome(){
     ${researchGrid()}
   </section>
   <div class="desk">
-    <section>${sectionHeading(labels.writing[lang],'writing')}
-      <a class="feature" href="#proof"><div>${sketch(true)}</div>
-      <div><h3>${proof.title[lang]}</h3><p>${proof.intro[lang]}</p></div></a>
-    </section>
-    <section>${sectionHeading(labels.notes[lang],'notes')}
-      ${entries.filter(e=>e.kind==='notes').map(e=>folioRow(e)).join('')}
-    </section>
+    <section>${essay?`${sectionHeading(labels.writing[lang],'writing')}
+      <a class="feature" href="#${essay.id}"><div>${plate(essay.art)}</div>
+      <div><h3>${essay.title[lang]}</h3><p>${essay.intro[lang]}</p></div></a>`:emptyShelf('writing')}</section>
+    <section>${notes.length?sectionHeading(labels.notes[lang],'notes')+notes.map(folioRow).join(''):emptyShelf('notes')}</section>
   </div>${quiz()}`
 }
 function sectionHeading(name,id){
@@ -38,11 +36,12 @@ function titlePage(type){
   const list=entries.filter(e=>type==='notebook'?e.kind!=='research':e.kind===type)
   const intro=`<div class="index-head"><h1>${labels[type][lang]}</h1><p>${desc[type][lang]}</p></div>`
   if(type==='research')return `<section class="catalogue">${intro}${topicIndex()}${paperCitation()}</section>`
+  if(!list.length)return `<section class="${type==='writing'?'journal':'notes-index'}">${intro}${emptyList(type)}</section>`
   if(type==='writing')return `<section class="journal">${intro}
-    ${list.map(e=>`<a class="story" href="#${e.id}"><div>${e.id==='proof'?sketch(true):shiftDrawing()}</div><div>
-      <small>${tr('Essay · Draft','随笔 · 草稿')}</small><h2>${e.title[lang]}</h2><p>${e.body[0][lang]}</p>
+    ${list.map(e=>`<a class="story" href="#${e.id}"><div>${plate(e.art)}</div><div>
+      <small>${tr('Essay','随笔')}</small><h2>${e.title[lang]}</h2><p>${e.body[0][lang]}</p>
       <span class="quiet">${tr('Read the essay','阅读全文')}</span></div></a>`).join('')}</section>`
-  return `<section class="notes-index">${intro}${list.map(e=>`<a href="#${e.id}" class="entry-line"><div>${e.kind==='writing'?(e.id==='proof'?sketch(true):shiftDrawing()):annotation(e.id)}</div><div><h2>${storyName(e)}</h2><p>${e.intro[lang]}</p></div></a>`).join('')}</section>`
+  return `<section class="notes-index">${intro}${list.map(e=>`<a href="#${e.id}" class="entry-line"><div>${plate(e.art)}</div><div><h2>${storyName(e)}</h2><p>${e.intro[lang]}</p></div></a>`).join('')}</section>`
 }
 function folioAbout(){
   return `<section class="profile"><div class="portrait-row"><h1>${tr('I’m Feite Yang. I came to <em>optimization</em> by way of olympiad geometry.','我是杨非特。<br>我从竞赛几何出发，<br>慢慢走到了<em>优化理论</em>。')}</h1>
@@ -56,10 +55,9 @@ function folioAbout(){
   </div></section>`
 }
 function essaySpread(e){
-  const proof=e.id==='proof'
-  return `<div class="diptych">${[0,1].map(i=>`<figure>
-    <div>${proof?sketch(!i):shiftDrawing(!!i)}</div>
-    <figcaption>${e.body[i][lang]}</figcaption>
+  return `<div class="diptych">${e.body.slice(0,2).map((p,i)=>`<figure>
+    <div>${plate(e.artwork?.[i]||e.art)}</div>
+    <figcaption>${p[lang]}</figcaption>
   </figure>`).join('')}</div><div class="essay-copy">${e.body.slice(2).map(p=>`<p>${p[lang]}</p>`).join('')}</div>`
 }
 const marginNotes={
@@ -67,9 +65,6 @@ const marginNotes={
   randomness:[3,'The orange path is one possible history. The objective is fixed before the first fork, including for the branches never visited.','橙线是一条可能的历史。第一次分叉前，目标函数已经选好，连未走过的分支也要与它相容。'],
   decision:[3,'The orange curve marks a tie. The two regions favor different actions. Each contour represents a fixed payoff difference.','橙色曲线上两个行动的收益相同，两侧各有一个更优的行动。每条等值线上的收益差相同。'],
   network:[3,'The ellipses are a motif for changing parameters. In this scalar example, the quantity to track is the difference of the two squared weights.','椭圆是参数变化的示意图。在这个标量例子里，要追踪的量是两个权重的平方差。'],
-  turn:[5,'The arrows are gradients. The orange segments are their horizontal components. The shorter arrow has the longer projection.','绿箭头表示梯度，橙线表示水平分量。右边的箭头更短，水平投影却更长。'],
-  step:[1,'Start at 1. With ηλ = 1.2, the next point is −0.2 and the function value drops to 4% of its initial value.','从 1 出发，取 ηλ = 1.2，下一步就到了 −0.2，函数值只剩初值的 4%。'],
-  observation:[1,'All three curves have the same tangent at zero. Their minima occur at different points.','三条曲线在原点的切线重合，最低点的位置却不同。']
 }
 function prose(s){
   // Avoid breaking a coordinate pair or a short equation across two lines.
@@ -77,10 +72,10 @@ function prose(s){
     term=>'<span class="math-term">'+term+'</span>')
 }
 function annotatedText(e){
-  const [i,en,zh]=marginNotes[e.id]
+  const [i,en,zh]=marginNotes[e.id]||[]
   return `<div class="annotation-body">${e.body.map((p,j)=>{
     const tag=p[2]==='heading'?'h2':p[2]==='formula'?'div':'p'
-    const note=i===j?`<figure class="marginal" style="--anchor:${i+1};--end:${e.body.length+1}">${annotation(e.id)}<figcaption>${tr(en,zh)}</figcaption></figure>`:''
+    const note=i===j?`<figure class="marginal" style="--anchor:${i+1};--end:${e.body.length+1}">${plate(e.art)}<figcaption>${tr(en,zh)}</figcaption></figure>`:''
     return `<div class="passage"><${tag}${tag==='div'?' class="formula"':''}>${prose(p[lang])}</${tag}>${note}</div>`
   }).join('')}</div>`
 }
@@ -88,21 +83,19 @@ function annotatedText(e){
 function storyName(e){
   if(!lang)return e.title[0]
   const breaks={
-    turn:['转个弯，','为什么需要多一维？'],step:['步子迈大一点，','会怎样？'],
-    observation:['一个梯度','能告诉我们什么？'],randomness:['反馈与随机性'],decision:['决策信息几何'],
-    network:['步长与隐式偏好'],dimension:['维数与收敛速度'],
-    factory:['谁能改动','一张排班表？']
+    randomness:['反馈与随机性'],decision:['决策信息几何'],
+    network:['步长与隐式偏好'],dimension:['维数与收敛速度']
   }
   return (breaks[e.id]||[e.title[lang]]).map(part=>'<span class="phrase">'+part+'</span>').join('')
 }
 function folioArticle(e){
-  const story=e.kind==='writing', next=lookup(e.related)
+  const story=e.kind==='writing'
   return `<article class="paper ${story?'literary':'technical'}"><div class="paper-title">
-    <div class="eyebrow"><a class="quiet" href="#${e.kind}">${labels[e.kind][lang]}</a><span>${e.kind==='research'?statusOf(e):tr('Draft','草稿')}</span></div>
+    <div class="eyebrow"><a class="quiet" href="#${e.kind}">${labels[e.kind][lang]}</a>${e.kind==='research'?'<span>'+statusOf(e)+'</span>':''}</div>
     <h1>${storyName(e)}</h1>${e.kind==='research'?`<p>${e.intro[lang]}</p>`:''}</div>
     ${story?essaySpread(e):annotatedText(e)}
     ${e.id==='dimension'?paperCitation():''}
-    <aside><small>${tr('Read next','相关阅读')}</small><a href="#${e.related}">${next?next.title[lang]:tr('Optimization Atlas · Gradient descent','优化图谱 · 梯度下降')}</a></aside>
+    ${relatedLink(e)}
   </article>`
 }
 
