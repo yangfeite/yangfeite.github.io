@@ -17,26 +17,19 @@
 [data-mode=folio] .tools{gap:16px}
 [data-mode=folio] .picker{color:var(--green)}
 [data-mode=folio] #styles{border-radius:3px;top:100%}
-[data-mode=folio] .quiet,.invitation button,.affinity a{font-size:.94rem;letter-spacing:0;text-underline-offset:.27em;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:#8aa59a;color:var(--green)}
-[data-mode=folio] .quiet:hover,.invitation button:hover,.affinity a:hover,[data-mode=folio] .icon-link:hover{color:var(--orange);text-decoration-color:currentColor}
-.opening{display:grid;grid-template-columns:40.5% 59.5%;padding:clamp(40px,4vw,68px) 0 clamp(38px,3.45vw,64px);align-items:center}
-.byline{z-index:1;position:relative;padding-bottom:.35rem}
+[data-mode=folio] .quiet,.affinity a{font-size:.94rem;letter-spacing:0;text-underline-offset:.27em;text-decoration:underline;text-decoration-thickness:1px;text-decoration-color:#8aa59a;color:var(--green)}
+[data-mode=folio] .quiet:hover,.affinity a:hover,[data-mode=folio] .icon-link:hover{color:var(--orange);text-decoration-color:currentColor}
+.opening{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter);padding:clamp(40px,4vw,68px) 0 clamp(38px,3.45vw,64px);align-items:center}
 .byline h1{font-size:clamp(4.8rem,7.45vw,7.3rem);letter-spacing:-.066em;line-height:1.03;margin-left:-.029em;white-space:nowrap}
 :lang(zh-CN) .byline h1{font-size:clamp(4.2rem,6.65vw,6.8rem);line-height:1.15;letter-spacing:.025em;margin-left:-.061em}
 .byline .uni{margin-top:1.35rem;font-size:1.01rem;line-height:1.64;color:var(--muted)}
 .byline .uni a{text-decoration:none;color:var(--green)}
 .byline .uni a:hover{text-decoration:underline}
-.byline .statement{margin:1.5rem 0 0;max-width:17.6em;font:clamp(1.45rem,2.04vw,1.9rem)/1.33 var(--serif);color:var(--deep);letter-spacing:-.019em;text-wrap:pretty}
+.byline .statement{max-width:19em;font:clamp(1.45rem,2.04vw,1.9rem)/1.33 var(--serif);color:var(--deep);letter-spacing:-.019em;text-wrap:balance}
 :lang(zh-CN) .byline .statement{letter-spacing:.01em;line-height:1.72;font-size:clamp(1.23rem,1.7vw,1.64rem);max-width:none}
 .byline .links{margin-top:2rem;gap:clamp(1.25rem,2.1vw,2rem)}
 .byline .icon-link,.identity .icon-link{gap:7px;font-size:1rem}
 .byline .icon-link:hover,.identity .icon-link:hover{text-decoration:underline;text-underline-offset:.26em}
-.landscape{min-width:0}
-.landscape .land{width:106%;margin:-.75rem 0 0 -2%}
-.landscape .land figcaption{margin-top:.6rem;gap:16px}
-.invitation{margin:.62rem auto 0;text-align:center;color:var(--muted);font-size:.94rem;line-height:1.7}
-.invitation button{color:var(--orange);text-decoration-color:#d6a18d;padding:.12em .14em;line-height:1.35;font-variant-numeric:tabular-nums}
-.invitation button[aria-pressed=true]{color:var(--deep);text-decoration:none;font-weight:700}
 [data-mode=folio] #eta{--green:var(--accent);--line:#cdd5cf}
 [data-mode=folio] #value{color:var(--orange);font-size:1rem}
 [data-mode=folio] .circle{width:36px;height:36px}
@@ -96,13 +89,7 @@
 .math-term{white-space:nowrap}
 .phrase{display:inline-block;max-width:100%;text-wrap:balance}
 .entry-line h2{line-break:strict;text-wrap:balance}
-.invitation{text-wrap:balance}
-#challenge a{white-space:nowrap}
 .research-item p,.desk p{text-wrap:pretty}
-@media(max-width:560px){
-  .opening .byline .icon-link{font-size:.94rem}
-  .landscape .invitation{min-height:2.3rem}
-}
 .paper-title h1{max-width:16em}
 .paper-title p{max-width:var(--measure)}
 .passage h2{margin:1.22em 0 .65em}
@@ -171,7 +158,6 @@
   [data-mode=folio] .page{width:89%}
   .byline .statement{font-size:1.4rem}
   .byline .uni{font-size:1rem}
-  .landscape .land{margin-top:0}
   .byline .links{margin-top:1.4rem}
   .byline .icon-link{font-size:.96rem}
   .story{grid-template-columns:43% 1fr}
@@ -199,15 +185,12 @@
   [data-mode=folio] header{height:76px}
   [data-mode=folio] nav{gap:1.5rem;font-size:.96rem}
   [data-mode=folio] .tools{gap:12px}
-  .opening{grid-template-columns:42% 58%}
   .byline h1{font-size:7.3vw}
   :lang(zh-CN) .byline h1{font-size:7.45vw}
   .byline .statement{font-size:1.33rem}
   :lang(zh-CN) .byline .statement{font-size:1.12rem}
   .byline .links{gap:1.2rem}
-  .landscape .land figcaption{gap:12px}
   .desk{gap:4.4vw}
-  .invitation,.invitation button{font-size:.9rem}
   .profile-body{grid-template-columns:36% 1fr}
 }
 @media(max-width:900px){
@@ -229,8 +212,7 @@
   [data-mode=folio] nav.open{gap:0}
   [data-mode=folio] nav.open a[href="#home"]{display:flex}
   [data-mode=folio] .tools{gap:13px}
-  .opening{display:flex;flex-direction:column;align-items:stretch;gap:2rem;padding:2.7rem 0 2.3rem}
-  .byline{padding:0}
+  .opening{display:block;padding:2.7rem 0 2.3rem}
   .byline h1{font-size:clamp(3.8rem,13.7vw,5.7rem)}
   :lang(zh-CN) .byline h1{font-size:clamp(3.5rem,12.8vw,4.9rem)}
   .byline .uni{margin-top:1rem}
@@ -238,8 +220,6 @@
   :lang(zh-CN) .byline .statement{font-size:clamp(1.12rem,4.7vw,1.36rem)}
   .byline .links{margin-top:1.1rem;gap:1.6rem}
   .byline .icon-link{font-size:1rem}
-  .landscape .land{width:110%;margin:0 0 0 -5%}
-  .invitation{margin-top:.5rem}
   .shelf,.desk,.profile-body,.comparison{padding:1.8rem 0 2.4rem}
   .research-grid{grid-template-columns:1fr;gap:1.65rem}
   .research-item{display:grid;grid-template-columns:34% 1fr;gap:.45rem 1.4rem;align-content:start}
@@ -277,8 +257,7 @@
   [data-mode=folio] header{height:69px}
   [data-mode=folio] .brand span{font-size:1.55rem}
   [data-mode=folio] .tools{gap:10px}
-  .opening{padding:2.25rem 0 1.9rem;gap:1.65rem}
-  .landscape .land figcaption{gap:9px}
+  .opening{padding:2.25rem 0 1.9rem}
   .byline .statement{font-size:1.31rem}
   .byline .links{gap:1.26rem}
   .byline .icon-link{font-size:.94rem;gap:6px}
@@ -302,8 +281,6 @@
   [data-mode=folio] .atlas{padding-top:2.5rem}
   [data-mode=folio]{--reading:1.225rem}
   [data-mode=folio]:lang(zh-CN){--reading:1.115rem}
-  .invitation{font-size:.86rem}
-  .invitation button{padding:.35rem .1em}
   .story p{font-size:1.16rem}
   .index-head{margin-bottom:2rem}
 }
@@ -312,9 +289,7 @@
   [data-mode=folio] .brand span{font-size:1.36rem}
   .byline .links{gap:.85rem}
   .byline .icon-link{font-size:.9rem;gap:4px}
-  .landscape .land figcaption{gap:5px}
-  .invitation{max-width:20em;text-wrap:balance}
-  :lang(zh-CN) .byline .statement{font-size:1.05rem;letter-spacing:0}
+  :lang(zh-CN) .byline .statement{font-size:clamp(1rem,5.1vw,1.05rem);letter-spacing:0}
   .keys>span:first-child{width:100%}
 }
 @media print{[data-mode=folio] .page{width:100%}}

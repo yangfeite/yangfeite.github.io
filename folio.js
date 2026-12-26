@@ -1,15 +1,14 @@
 // Editorial layouts use the same articles, routes and experiment as the three original views.
 function folioHome(){
   const proof=lookup('proof')
-  return `<div class="opening">
-    <div class="byline">
+  return `<div class="opening byline">
+    <div>
       <h1>${tr('Feite Yang','杨非特')}</h1>
       <p class="uni">${tr('Undergraduate at <a href="#about">Tsinghua University</a><br>Mathematics and Physics · Industrial Engineering','<a href="#about">清华大学</a>未央书院本科生<br>数理基础科学与工业工程')}</p>
+    </div>
+    <div>
       <p class="statement">${tr('I study first-order optimization. How fast can a gradient method go?', '我从几何出发，研究一阶算法的极限。<br>步子迈大一点，会走得更快吗？')}</p>
       <div class="links"><a class="icon-link" href="#cv">${icon('file',18)}${tr('CV','个人简历')}</a>${github()}<a class="icon-link" href="#about">${icon('user',18)}${tr('About me','关于我')}</a></div>
-    </div>
-    <div class="landscape">${plot()}
-      <p class="invitation">${tr('Compare steps of','比较步长')} <button data-preset="0.7">0.70</button> ${tr('and','和')} <button data-preset="1.5">1.50</button><span id="challenge" aria-live="polite">${tr('. Which path goes uphill?','，哪条轨迹会先上坡？')}</span></p>
     </div>
   </div>
   <section class="shelf">
@@ -108,17 +107,6 @@ function folioArticle(e){
 }
 
 let tail=true
-function showOutcome(v){
-  const desc=$('#challenge')
-  if(!desc)return
-  const i=firstRise(v)
-  if(eta!==.7&&eta!==1.5){
-    desc.textContent=tr('. Which path goes uphill?','，哪条轨迹会先上坡？')
-    return
-  }
-  const result=i<0?tr('No rise in ten steps.','十步内没有上坡。'):tr('First rise at step '+i+'.','第 '+i+' 步首次上坡。')
-  desc.innerHTML=' · '+result+' <a href="#atlas" data-view-curve>'+tr('See plot','查看曲线')+'</a>'
-}
 function compareBlock(){
   return `<section class="comparison" tabindex="-1" aria-labelledby="compare-title">
     <div class="chart-head"><h2 id="compare-title">${tr('When does the path turn uphill?', '从哪一步开始上坡？')}</h2>

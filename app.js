@@ -32,7 +32,6 @@ const icons={
   play:'<path d="M6.9 4.8Q7 3.5 8.4 4l11 7.1q1.2.9 0 1.8L8.4 20q-1.5.6-1.5-.9Z" stroke="none" fill="currentColor"/>',
   pause:'<path d="M8 5v14M16 5v14" stroke-width="4"/>',
   reset:'<path d="M3.3 11a8.8 8.8 0 1 1 2 7M3 4.5V11h6.3"/>',
-  expand:'<path d="M9 4H4v5m11-5h5v5m0 6v5h-5M4 15v5h5"/>',
   pen:'<path d="m4 20 5-1L21 7l-4-4L5 15zM14 6l4 4M4 20l3-3"/>',
   print:'<path d="M6 8V3h12v5M6 17H3V8h18v9h-3M6 14h12v7H6zM17 11h1"/>',
   note:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M3 7h4m-4 5h4m-4 5h4m4-9h5m-5 4h5"/>'
@@ -105,8 +104,8 @@ const quiz=()=>`<section class="questions"><h2>${tr('Questions on my mind','最�
 function home(){
   if(mode==='folio')return folioHome()
   const [a,b]=mode==='study'?['notebook','research']:['research','notebook']
-  if(mode==='study')return `<div class="hero">${intro()}</div><section class="reading"><div><small>${tr('From the notebook · Draft','随笔选读 · 草稿')}</small><h2><a href="#proof">${lookup('proof').title[lang]}</a></h2><p>${lookup('proof').body[0][lang]}</p><a class="quiet" href="#proof">${tr('Read the essay','阅读全文')}</a></div>${figure('orbit')}</section><div class="columns">${section(a)+section(b)}</div><div class="study-plot"><h2><a href="#atlas">Optimization Atlas</a></h2>${plot()}</div>`
-  return `<div class="hero">${intro()}${plot()}</div><div class="columns">${section(a)+section(b)}</div>${quiz()}`
+  if(mode==='study')return `<div class="hero">${intro()}</div><section class="reading"><div><small>${tr('From the notebook · Draft','随笔选读 · 草稿')}</small><h2><a href="#proof">${lookup('proof').title[lang]}</a></h2><p>${lookup('proof').body[0][lang]}</p><a class="quiet" href="#proof">${tr('Read the essay','阅读全文')}</a></div>${figure('orbit')}</section><div class="columns">${section(a)+section(b)}</div>`
+  return `<div class="hero">${intro()}</div><div class="columns">${section(a)+section(b)}</div>${quiz()}`
 }
 function listing(type){
   if(mode==='folio')return titlePage(type)
@@ -140,8 +139,8 @@ const starts=[[.81,-.39],[-1.17,-.25]]
 function playButton(id,name,label,cls=''){
   return '<button class="control '+cls+'" id="'+id+'" aria-label="'+label+'" title="'+label+'">'+icon(name,19)+'</button>'
 }
-function plot(big=false){
-  return `<figure class="land ${big?'big':''}">
+function plot(){
+  return `<figure class="land big">
     <div class="map" role="img" aria-label="${tr('A gradient descent path on a mountainous surface','山形曲面上的梯度下降轨迹')}"><canvas aria-hidden="true"></canvas>
     <svg id="trace" viewBox="0 0 720 360" aria-hidden="true"></svg></div>
     <figcaption>
@@ -150,7 +149,6 @@ function plot(big=false){
       <input id="eta" type="range" min="0" max="94" step="1" value="${sliderPosition(eta)}">
       <output for="eta" id="value"></output>
       ${playButton('reset','reset',tr('Reset experiment','重置实验'))}
-      ${big?'':'<a class="control expand" aria-label="'+tr('Open in Atlas','打开图谱实验')+'" href="#atlas" title="'+tr('Open in Atlas','打开图谱实验')+'">'+icon('expand',18)+'</a>'}
     </figcaption>
   </figure>`
 }
@@ -164,7 +162,7 @@ function atlas(){
   return `<div class="atlas">
   <div class="eyebrow"><span>Optimization Atlas</span></div>
   <h1>${tr('Gradient descent','梯度下降')}</h1>
-  <div class="experiment">${plot(true)}
+  <div class="experiment">${plot()}
   <div class="panel">
     <h2>${tr('Ten steps on a surface','在曲面上走十步')}</h2>
     <p>${tr('Change the step size and watch the same rule trace a different path. Each dot is one iterate.','改变步长，同一条迭代规则会画出不同的路径。每个圆点代表一个迭代点。')}</p>
@@ -206,7 +204,6 @@ function update(keep=false){
   const label=timer?tr('Pause','暂停'):tr('Play trajectory','播放轨迹')
   $('#play').innerHTML=icon(timer?'pause':'play',17);$('#play').title=label;$('#play').setAttribute('aria-label',label)
   document.querySelectorAll('[data-preset]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.preset)===eta))
-  if(!$('#time')){if(mode==='folio')showOutcome(v);return}
   if(mode==='folio')updateChart(v)
   $('#count').value=step+' / 10'
   $('#score').value=pt.z.toFixed(4)
@@ -228,7 +225,7 @@ function toggle(which,open){
   else {$('#navigation').classList.toggle('open',open);$('#menu').innerHTML=icon(open?'close':'menu',23)}
   $(style?'#style-toggle':'#menu').setAttribute('aria-expanded',open)
 }
-let graphSize, viewCurve=false
+let graphSize
 function render(resetScroll=true){
   attic.leave()
   graphSize?.disconnect()
@@ -248,7 +245,7 @@ function render(resetScroll=true){
   else if(['about','cv'].includes(page))main.innerHTML=about(page==='cv')
   else main.innerHTML=e?article(e):listing(page)
   if(page==='about')attic.wireAbout(main)
-  if($('canvas'))initPlot()
+  if(page==='atlas')initPlot()
   if($('#comparison-plot') && typeof ResizeObserver!=='undefined'){
     graphSize=new ResizeObserver(()=>updateChart(run(eta,10,...starts[origin])))
     graphSize.observe($('#comparison-plot'))
@@ -266,7 +263,6 @@ document.addEventListener('click',e=>{
   if(!e.target.closest('.picker'))toggle('styles',false)
   if(!e.target.closest('#menu')&&$('#navigation').classList.contains('open'))toggle('menu',false)
   if(!el)return
-  if(el.hasAttribute('data-view-curve')&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey)viewCurve=true
   if(el.id==='menu')toggle('menu',el.getAttribute('aria-expanded')!=='true')
   if(el.id==='style-toggle')toggle('styles',$('#styles').hidden)
   if(el.dataset.modeChoice){mode=el.dataset.modeChoice;change('style',mode)}
@@ -276,7 +272,7 @@ document.addEventListener('click',e=>{
   if(el.dataset.start||el.dataset.preset){
     stop();step=10
     if(el.dataset.start)origin=Number(el.dataset.start)
-    if(el.dataset.preset){eta=Number(el.dataset.preset);if(!$('#time'))origin=0}
+    if(el.dataset.preset)eta=Number(el.dataset.preset)
     update()
   }
   if(el.dataset.tail){tail=el.dataset.tail==='last';update()}
@@ -294,11 +290,6 @@ document.addEventListener('input',e=>{
 })
 window.addEventListener('hashchange',()=>{
   render()
-  const target=viewCurve && $('.comparison')
-  viewCurve=false
-  if(target){
-    target.focus({preventScroll:true})
-    target.scrollIntoView({block:'center'})
-  }else main.focus({preventScroll:true})
+  main.focus({preventScroll:true})
 })
 render()
