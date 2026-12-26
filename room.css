@@ -275,3 +275,37 @@ body:has(.attic-modal[open]){overflow:hidden}
 .attic:has(dialog[open]) .r-spot i:before{animation-play-state:paused}
 @media(min-aspect-ratio:13/10) and (max-aspect-ratio:195/100){.attic:before{display:none}}
 
+/* Brass moulding, green desk blotter and walnut instrument fronts. */
+.r-top .r-score{color:#f0d096}
+.r-top .r-score[aria-pressed=false]{color:#beb6a7}
+.attic-modal{border:2px solid #160f0b;border-radius:7px;color:#f6e4bc;box-shadow:0 22px 80px #050908aa,0 0 0 1px #d7af65,0 0 0 6px #39251b,0 0 0 7px #96683d}
+.attic-modal::backdrop{background:#060c11bd;backdrop-filter:blur(4px)}
+.r-inner{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.21' d='M0 0h150v150H0z'/%3E%3C/svg%3E"),radial-gradient(ellipse at 35% 15%,#35453e,#192a29 77%,#14211f);box-shadow:inset 0 0 0 5px #251c13,inset 0 0 0 6px #b08c55,inset 0 0 30px #0308079e;padding:16px clamp(19px,3.2vw,32px) 24px}
+.r-inner .r-bar{border-bottom:3px double #d6b16f80;gap:13px}
+.r-inner .prop-sketch{display:block;width:58px;height:auto;flex:none;border-radius:50%;background:radial-gradient(ellipse,#f5dc9d,#b68f55);border:3px double #58402b;box-shadow:0 1px 5px #100a0594;padding:4px}
+.r-inner .r-bar #inspect-title{margin-right:auto;font-size:clamp(19px,2.6vw,24px);color:#f7dfad}
+.r-inner .r-object{margin-top:clamp(14px,2.5vh,25px)}
+.r-inner .r-detail{border-top:1px dashed #b7a16d5e;padding-top:13px;color:#f0deb6;line-height:1.67}
+.r-inner .r-object .r-primary{background:#e2c089;border:1px solid #100e0a;box-shadow:inset 0 0 0 2px #eccb97,inset 0 0 0 3px #89623b,0 3px #150f0a;color:#231b13}
+.r-inner .r-radio{border:7px solid #563321;outline:2px solid #191510;border-radius:13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.21' d='M0 0h150v150H0z'/%3E%3C/svg%3E"),linear-gradient(117deg,#ad8e61,#ead0a0 28%,#ac8a56);box-shadow:0 5px 0 #291c13,0 14px 20px #0509097d,inset 0 0 0 3px #805d32}
+.r-inner .r-scale{background:linear-gradient(164deg,#102524 40%,#233c35 40.3%,#162c28);border:3px solid #462d19;box-shadow:inset 0 3px 11px #0008;color:#ffd986}
+.r-inner .r-scale output{text-shadow:0 0 10px #ffd28273}
+.r-inner .r-speaker div{border-radius:5px;border:2px solid #493620;background:radial-gradient(#1a1511 1.4px,transparent 1.6px) 0 0/6px 6px,linear-gradient(100deg,#755631,#9c7440)}
+.r-inner .r-lock,.r-inner .r-case{border:5px double #ceaa68;border-radius:6px;background:repeating-linear-gradient(177deg,transparent 0 6px,#371f1345 7px 9px),linear-gradient(105deg,#583423,#804f2e 30%,#482818);box-shadow:0 0 0 3px #2b190e,0 10px 13px #111c19,inset 0 0 14px #29170e}
+.r-inner .r-lock>div{border:2px solid #281c11;border-radius:7px;background:#2e251f;box-shadow:0 0 0 2px #aa8047}
+.r-inner .r-lock output{background:linear-gradient(#98724a,#efcf95 36%,#f1dbac 58%,#ad804c);font:2.6rem Georgia}
+.r-inner .r-print{box-shadow:1px 7px 16px #070f0f87;outline:1px solid #c5b182}
+.r-inner .r-keyboard{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.21' d='M0 0h150v150H0z'/%3E%3C/svg%3E"),#b7a688;border-color:#7c6e51}
+.r-inner .r-keyboard .r-key{color:#322819}
+.r-inner .r-object a,.r-inner .r-object .r-plain{color:#f2d498}
+@media(max-width:1250px){
+ .r-top .r-score,.r-top .r-sound{font-size:0;gap:0;justify-content:center;min-width:38px}
+ .r-top>div{gap:8px}
+}
+@media(max-width:620px){
+ .r-top>div{gap:0}
+ .r-top h1{font-size:1.06rem}
+ .r-top .r-back{font-size:0;gap:0}
+ .r-inner .prop-sketch{width:45px}
+ .r-inner .r-bar{gap:9px}
+}

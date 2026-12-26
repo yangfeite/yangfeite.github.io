@@ -3,7 +3,8 @@
 function createTideScore(sea, bell, button, fail) {
   const files = ['01-moonlight', '02-ebb', '03-moth', '04-delivered']
   const names = ['寄给昨天的月光', '潮汐的另一侧', '白蛾的梦', '昨天已签收']
-  const levels = [.43, .47, .41, .51]
+  const levels = [.40, .42, .36, .49]
+  let inspecting = false
   const tracks = new Map()
   const label = button.title
   let enabled = false, disposed = false, scene = 0, revision = 0
@@ -87,12 +88,12 @@ function createTideScore(sea, bell, button, fail) {
     t.started = ctx.currentTime - t.offset
     node.start(0, t.offset)
   }
-  const target = t => levels[t.id] * (ducked ? .29 : 1)
+  const target = t => levels[t.id] * (ducked ? .23 : inspecting ? .68 : 1)
   async function switchTrack() {
     const request = ++revision
     if (!audible()) return
-    sea.volume = [.18, .32, .12, .10][scene]
-    if (active?.id === scene) return
+    sea.volume = [.13, .24, .095, .075][scene]
+    if (active?.id === scene) { fade(active,target(active),280); return }
     const t = entry(scene)
     try {
       if (t.ready) await t.ready
@@ -171,7 +172,11 @@ function createTideScore(sea, bell, button, fail) {
     tracks.clear()
     if (ctx) ctx.close().catch(() => {})
   }
-  return {change, strike, destroy, update, toggle() {
+  function inspect(open){
+    inspecting=open
+    if(active&&audible())fade(active,target(active),open?280:750)
+  }
+  return {change, strike, destroy, update, inspect, toggle() {
     enabled = !enabled
     showState()
     update()

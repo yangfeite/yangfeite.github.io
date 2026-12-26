@@ -102,6 +102,7 @@ const tide=(()=>{
   function leave(){
     controller?.abort();observer?.disconnect()
     clearTimeout(reminder);score?.destroy()
+    if(typeof gameObjects!=='undefined')gameObjects.stop()
     if(box?.open)box.close()
     box=host=scroll=observer=score=null
     choice=''
@@ -132,6 +133,17 @@ const tide=(()=>{
     const sound=node('[data-tm=sound]')
     sound.setAttribute('aria-pressed','false')
     score=createTideScore(player,noise,sound,()=>toast(tr('Some audio could not be loaded.','部分声音未能加载。')))
+    let waiting=true
+    try{waiting=localStorage.getItem('feite.tide.audio')!=='off'}catch{}
+    const enable=()=>{
+      if(!waiting)return
+      waiting=false
+      if(sound.getAttribute('aria-pressed')!=='true')score.toggle()
+      gameObjects.prime()
+    }
+    on(main,'pointerdown',e=>{if(!e.target.closest('[data-tm=sound]'))enable()})
+    on(main,'keydown',e=>{if(e.key==='Enter'&&!e.target.closest('[data-tm=sound]'))enable()})
+    on(sound,'click',()=>{waiting=false})
     on(document,'visibilitychange',score.update)
     on(main,'click',e=>{
       if(e.target===box){box.close();return}
@@ -139,11 +151,11 @@ const tide=(()=>{
       if(control)press(control.dataset.tm,control)
     })
     on(main,'input',e=>{
-      if(e.target.id==='tm-focus')focusDial(+e.target.value)
+      if(e.target.id==='tm-focus'){if(sound.getAttribute('aria-pressed')==='true')gameObjects.play('tick');focusDial(+e.target.value)}
       if(e.target.id==='tm-memory')memory=e.target.value
     })
     on(scroll,'scroll',updateEdges)
-    on(box,'close',()=>{returnPoint?.isConnected&&returnPoint.focus({preventScroll:true})})
+    on(box,'close',()=>{score?.inspect(false);returnPoint?.isConnected&&returnPoint.focus({preventScroll:true})})
     on(document,'keydown',e=>{
       if(box.open||s.sent||e.altKey||e.metaKey||e.ctrlKey)return
       if(['ArrowLeft','ArrowRight'].includes(e.key)){
@@ -248,7 +260,9 @@ const tide=(()=>{
   function show(id,title,body,caption=''){
     if(!box.open)returnPoint=document.activeElement
     box.dataset.object=id
-    node('.tm-paper').innerHTML=`<div class="tm-bar"><h2 id="tm-title" tabindex="-1">${title}</h2>${ico('close','close',tr('Put down','放下'))}</div>
+    score.inspect(true)
+    const badge=gameObjects.sketch(({bell:'bell',cabinet:'key',scope:'sea',bath:'moth',glass:'moth',water:'sea',box:'moth',help:'sea'})[id]||'paper')
+    node('.tm-paper').innerHTML=`<div class="tm-bar">${badge}<h2 id="tm-title" tabindex="-1">${title}</h2>${ico('close','close',tr('Put down','放下'))}</div>
       <div class="tm-content">${body}</div><div class="tm-text" role="status">${caption}</div>`
     if(!box.open)box.showModal()
     node('#tm-title').focus({preventScroll:true});box.scrollTop=0
@@ -405,10 +419,21 @@ const tide=(()=>{
     const [id,arg]=action.split('.'),i=Number(arg)
     move(s,id,i)
     save()
+    if(node('[data-tm=sound]').getAttribute('aria-pressed')==='true'){
+      const cue={pen:'scribble',letter:'flip',stick:'stamp',moth:'flip',box:'wood',send:'stamp',cabinet:'latch',dial:'gear',test:s.open?'wood':'latch',takeLens:'lens',boat:'flip',unfold:'flip',scope:'lens',fit:'latch',erase:'tick',repeat:'flip',water:'flow',can:'lens',fill:'flow',glass:'lens',drawer:'wood',pour:'flow',bath:'lens',spin:'gear',lift:'latch',takeStamp:'flip',use:'tick',help:'flip'}[id]
+      if(cue)gameObjects.play(cue)
+    }
     switch(id){
       case 'next':case 'prev':stepAcross(id==='next'?1:-1);break
       case 'zone':jump(i);break
-      case 'sound':score.toggle();break
+      case 'sound':{
+        score.toggle()
+        const enabled=node('[data-tm=sound]').getAttribute('aria-pressed')==='true'
+        if(!enabled)gameObjects.stop()
+        else gameObjects.prime()
+        try{localStorage.setItem('feite.tide.audio',enabled?'on':'off')}catch{}
+        break
+      }
       case 'list':light=!light;controls();break
       case 'close':box.close();break
       case 'help':help();break

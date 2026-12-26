@@ -74,6 +74,8 @@ const attic=(()=>{
     monitor?.disconnect()
     if(dialog?.open)dialog.close()
     audioEl?.pause()
+    if(bg){bg.pause();bg=null;gameObjects.stop()}
+    rainWasOn=false
     audioEl=dialog=pan=monitor=null
     current=returnTo=''
   }
@@ -102,7 +104,10 @@ const attic=(()=>{
       current=returnTo=''
     })
     listen(dialog,'input',e=>{
-      if(e.target.id==='frequency')tune(+e.target.value)
+      if(e.target.id==='frequency'){
+        if(+e.target.value!==state.channel)roomTouch(+e.target.value===STATION?'lamp':'higher')
+        tune(+e.target.value)
+      }
       if(e.target.id==='unsent')note=e.target.value
     })
   }
@@ -120,7 +125,7 @@ const attic=(()=>{
       <div class="r-top">
         <a href="#about" class="r-back">${glyph('door',21)}${tr('About','关于')}</a>
         <h1 lang="zh-CN">忘醒键</h1>
-        <div>${gameLink()}${filmLink()}${act('sound',glyph('rain')+'<span>'+tr('Rain','雨声')+'</span>','r-sound')}${chatBtn()}</div>
+        <div>${gameLink()}${filmLink()}${act('music',glyph('sound'),'r-score')}${act('sound',glyph('rain')+'<span>'+tr('Rain','雨声')+'</span>','r-sound')}${chatBtn()}</div>
       </div>
       <div class="r-sides">${act('left',glyph('left',21),'r-left')}${act('right',glyph('right',21),'r-right')}</div>
       <div class="r-bottom">
@@ -133,7 +138,8 @@ const attic=(()=>{
     </div>`
     dialog=main.querySelector('dialog')
     audioEl=$('#r-audio')
-    audioEl.volume=.65
+    audioEl.volume=.38
+    attachRoomSound(main)
     bind(main)
     pan=$('.r-pan')
     const still=$('.r-still')
@@ -195,7 +201,10 @@ const attic=(()=>{
     if(!dialog.open)firstFocus=document.activeElement
     current=id
     dialog.dataset.view=id
-    dialog.querySelector('.r-inner').innerHTML=`<div class="r-bar"><h2 id="inspect-title" tabindex="-1">${title}</h2>
+    if(bg)bg.volume=id==='radio' ? .12:.21
+    const picture={photo:'camera',lamp:'lamp',radio:'radio',drawer:'key',computer:'key',archive:'lamp',found:'key',hint:'lamp'}[id]||'paper'
+    const badge=typeof gameObjects==='undefined'?'':gameObjects.sketch(picture)
+    dialog.querySelector('.r-inner').innerHTML=`<div class="r-bar">${badge}<h2 id="inspect-title" tabindex="-1">${title}</h2>
     <button data-act="close" aria-label="${tr('Close','关闭')}">${glyph('close',21)}</button></div>
     <div class="r-object">${contents}</div>${sub?`<div class="r-detail" role="status">${sub}</div>`:''}`
     if(!dialog.open)dialog.showModal()
@@ -231,6 +240,51 @@ const attic=(()=>{
     }
     button.textContent=ok?tr('Copied · 忘醒键','已复制 · 忘醒键'):tr('Select and copy 忘醒键','请长按或选中「忘醒键」复制')
   }
+
+  // Keep the score independent from the rain switch, and stop at every route exit.
+  let bg=null, wantsMusic=true, rainWasOn=false
+  function soundLabel(){
+    const button=$('.r-score')
+    const title=tr('Music & objects · Before the Rain Ends','音乐与物件声 · 雨停之前')
+    button.setAttribute('aria-pressed',String(wantsMusic))
+    button.setAttribute('aria-label',title)
+    button.title=title
+    button.innerHTML=(wantsMusic?glyph('sound',21):'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9h4l5-4v14l-5-4H3Zm13 1 5 5m-5 0 5-5"/></svg>')+'<span>'+tr('Music','音乐')+'</span>'
+  }
+  function playRoom(){
+    if(!bg||!wantsMusic||document.hidden)return
+    if(bg.paused)bg.play().catch(()=>{})
+    gameObjects.prime()
+  }
+  function attachRoomSound(main){
+    if(typeof Audio==='undefined')return
+    try{wantsMusic=localStorage.getItem('feite.room.audio')!=='off'}catch{}
+    bg=new Audio('music/study.mp3')
+    bg.preload='none';bg.loop=true;bg.volume=.29
+    soundLabel()
+    listen(main,'pointerdown',playRoom)
+    listen(main,'keydown',playRoom)
+    listen(dialog,'close',()=>{if(bg)bg.volume=.29})
+    listen(document,'visibilitychange',()=>{
+      if(document.hidden){
+        bg.pause()
+        rainWasOn=!audioEl.paused
+        audioEl.pause()
+      }else{
+        playRoom()
+        if(rainWasOn)audioEl.play().catch(()=>{})
+      }
+    })
+    listen(window,'pagehide',()=>{bg?.pause();audioEl?.pause()})
+    playRoom()
+  }
+  function roomTouch(name){
+    if(!bg||!wantsMusic)return
+    playRoom()
+    const cue={photo:'flip',flip:'flip',lamp:'latch',radio:'tune',higher:'tick',lower:'tick',wheel:'gear',drawer:state.open?'wood':'latch',unlock:state.digits.every((d,i)=>d===COMBINATION[i])?'wood':'latch',take:'lens',fit:'latch',wake:'tick',computer:'tick',folder:'flip',page:'flip',book:'flip',letter:'scribble',archive:'tick',post:'flip',posts:'flip',hint:'flip'}[name]
+    if(cue)gameObjects.play(cue)
+  }
+
   function toggleRain(){
     const btn=$('.r-sound'),player=audioEl
     function update(on){
@@ -407,12 +461,20 @@ const attic=(()=>{
   }
   function handle(action,button){
     const [id,a,b]=action.split('.')
+    roomTouch(id)
     switch(id){
       case 'close':sync();dialog.close();break
       case 'wechat':
         returnTo=current==='post'?'post.'+dialog.dataset.post:current==='posts'?'posts':['archive','folder'].includes(current)?'archive':''
         wechat();break
       case 'copy':copyName(button);break
+      case 'music':
+        wantsMusic=!wantsMusic
+        try{localStorage.setItem('feite.room.audio',wantsMusic?'on':'off')}catch{}
+        soundLabel()
+        if(wantsMusic){playRoom();gameObjects.play('latch')}
+        else{bg?.pause();gameObjects.stop()}
+        break
       case 'sound':toggleRain();break
       case 'left':case 'right':look(id==='left'?-1:1);break
       case 'photo':photo();break

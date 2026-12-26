@@ -7,9 +7,11 @@
 <title>第四张底片 · 忘醒键</title>
 <meta name="description" content="一台还剩四格的相机，一条全是风声的录音。循着《梦想家》的记忆，从温州的晚自习走到北京的冬夜。原创叙事解谜。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%23151c1b'/%3E%3Cpath fill='none' stroke='%23e8c78b' stroke-width='2' d='M4 10h6l2-4h8l2 4h6v15H4zm17 7a5 5 0 1 1-10 0 5 5 0 1 1 10 0'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./film.css">
+<link rel="stylesheet" href="./film.css?v=2">
 <link rel="preload" href="./school.webp" as="image">
-<script defer src="./film.js"></script>
+<script defer src="./objects.js?v=2"></script>
+<script defer src="./darkroom.js?v=2"></script>
+<script defer src="./film.js?v=2"></script>
 </head>
 <body>
 <main id="game">
@@ -20,7 +22,7 @@
     <h1>第四张底片</h1>
     <div class="sub">The Fourth Exposure</div>
     <div class="lead">跨年前一分钟，我翻出了一台旧相机。<br>有一张照片，怎么也洗不出来。</div>
-    <div class="start"><button data-do="start" id="begin"></button><button data-do="new" id="again" hidden>从头开始</button></div>
+    <div class="start"><button data-do="start" id="begin"></button><button data-do="new" id="again" hidden>从头开始</button><button data-do="album" id="album" hidden>补拍册</button></div>
     </div>
     <div class="mast foot"><button data-do="about">关于作品</button><span>温州　—　北京　　/　　35 mm</span></div>
   </section>

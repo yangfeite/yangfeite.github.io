@@ -37,7 +37,7 @@ const tips=txt=>`<details class="details"><summary>需要一点提示</summary><
 const p=txt=>'<p>'+txt+'</p>'
 const stamp=txt=>'<span class="stamp">'+txt+'</span>'
 function fresh(){
- return {started:false,sound:true,marks:true,scene:0,progress:0,calendar:false,book:false,turn:0,digits:[0,0,0],camera:false,
+ return {...freshPuzzles(),started:false,sound:true,marks:true,scene:0,progress:0,calendar:false,book:false,turn:0,digits:[0,0,0],camera:false,
   swan:false,boat:false,bands:[3,1,4],clear:false,ticket:false,tracks:[0,2,3,1,3,0,2,3,2],green:false,
   echo:false,diary:false,prints:false,clips:[2,0,3,1],cut:false,wait:false,near:false,math:false,bit:false,colors:[0,0,0,0]}
 }
@@ -51,7 +51,24 @@ function recover(){
 let s=recover(), pick=-1, visible=false, busy=false
 function save(){try{localStorage.setItem(gameKey,JSON.stringify(s))}catch{}}
 const music=new Audio('road.mp3'), endMusic=new Audio('dawn.mp3')
-music.loop=true
+const trainMusic=new Audio('negative.mp3')
+trainMusic.loop=music.loop=true
+trainMusic.preload='none'
+const fades=new Map()
+function fadeMusic(track,target){
+ if(typeof requestAnimationFrame==='undefined'){track.volume=target;if(target)startAudio(track);else track.pause();return}
+ cancelAnimationFrame(fades.get(track))
+ if(!target&&track.paused)return
+ if(track.paused){track.volume=0;startAudio(track)}
+ const start=performance.now(),from=track.volume
+ function advance(t){
+  const u=Math.max(0,Math.min(1,(t-start)/(target?850:620)))
+  track.volume=Math.max(0,Math.min(1,from+(target-from)*(.5-.5*Math.cos(Math.PI*u))))
+  if(u<1)fades.set(track,requestAnimationFrame(advance))
+  else if(!target)track.pause()
+ }
+ fades.set(track,requestAnimationFrame(advance))
+}
 const fx={}
 for(const id of ['breeze','wake','whistle','echo','click','intro','count','join','ready']){fx[id]=new Audio(id+'.mp3');fx[id].preload='none'}
 function startAudio(a){a.play().catch(()=>{})}
@@ -65,19 +82,30 @@ function effect(id){
 }
 function mix(){
  const play=visible&&s.sound&&!document.hidden
- music.volume=s.scene===3 ? .21 : .34;endMusic.volume=.48
- if(play&&s.scene<5)startAudio(music);else music.pause()
- if(play&&s.scene===5&&!endMusic.ended)startAudio(endMusic);else endMusic.pause()
- if(!play)hush()
+ if(play){
+  gameObjects.prime()
+  fadeMusic(music,[.31,.28,0,.18,.15,0][s.scene])
+  fadeMusic(trainMusic,s.scene===2 ? .24:0)
+  fadeMusic(endMusic,s.scene===5&&!endMusic.ended ? .42:0)
+ }else{
+  for(const a of [music,trainMusic,endMusic]){
+   if(typeof cancelAnimationFrame!=='undefined')cancelAnimationFrame(fades.get(a))
+   a.pause()
+  }
+  gameObjects.stop();hush()
+ }
  document.querySelectorAll('.audio').forEach(b=>{
   b.innerHTML=icon(s.sound?'loud':'mute')+'<span>'+(s.sound?'声音开':'声音关')+'</span>'
   b.setAttribute('aria-label',s.sound?'静音':'开启声音');b.setAttribute('aria-pressed',String(s.sound))
  })
 }
 document.addEventListener('visibilitychange',mix)
+window.addEventListener('pagehide',()=>{music.pause();trainMusic.pause();endMusic.pause();hush()})
 function sheet(tag,title,html,focus){
  const d=$('paper'),top=d.open?d.scrollTop:0
- $('sheet').innerHTML=`<button class="close" data-do="close" aria-label="收起">×</button><div class="kicker">${tag}</div><h2 id="title">${title}</h2>${html}<div id="feedback" role="status"></div>`
+ const sketch=/三垟|取景器/.test(tag)?'swan':/梦游|检票|信号灯|车厢/.test(tag)?'train':/录音|北京|清华/.test(tag)?'dorm':/日记/.test(tag)?'ball':/笔袋/.test(tag)?'key':/几何|作文|倒计时|后墙|页边题/.test(tag)?'paper':'camera'
+ $('sheet').dataset.sketch=sketch
+ $('sheet').innerHTML=`<button class="close" data-do="close" aria-label="收起">×</button><div class="imprint">${gameObjects.sketch(sketch)}<div><div class="kicker">${tag}</div><h2 id="title">${title}</h2></div></div>${html}<div id="feedback" role="status"></div>`
  if(!d.open)d.showModal()
  d.scrollTop=focus?top:0
  if(focus)$('sheet').querySelector('[data-do="'+focus+'"]')?.focus({preventScroll:true})
@@ -89,11 +117,13 @@ function cover(){
  close();visible=false;$('cover').hidden=false;$('play').hidden=true
  $('begin').innerHTML=icon('camera')+(s.started?(s.progress===5?'重温底片':'继续游戏'):'开始游戏')
  $('again').hidden=!s.started
+ $('album').hidden=!s.started
+ $('album').innerHTML=icon('note')+'补拍册　'+extraCount()+'/4'
  if(location.protocol==='file:')document.querySelector('.escape').hidden=true
  mix()
 }
 function styleTools(){
- const ready=[s.camera,s.clear,s.green,s.cut,s.near,true][s.scene],back=s.scene<Math.min(s.progress,4)
+ const ready=[s.camera,s.clear,s.green,s.cut,s.near,true][s.scene]&&!pending(s.scene),back=s.scene<Math.min(s.progress,4)
  $('shutter').className=ready||back?'active':''
  $('shutter').innerHTML=icon(back||s.scene===3?'next':'camera')+(back?'回到现在':['快门','快门','快门','下楼',s.near?'数吧':'快门','尾声'][s.scene])
  $('notes').innerHTML=icon('note')+'<span>手记</span>'
@@ -144,6 +174,7 @@ function wave(label){
  return `<div class="soundwave"><svg viewBox="0 0 360 65"><path stroke="currentColor" stroke-width="2" d="${bars}"/><path id="cursor" stroke="#f4edc8" stroke-width="2" d="M0 0v64"/></svg>${label}</div>`
 }
 function hint(){
+ if(pending(s.scene)&&canDevelop(s.scene))return puzzleHint(s.scene)
  const choices=[
   [!s.book?'先把桌上那本红色的《作文素材》翻开。':!s.calendar?'到黑板右边找一张能盖在方格上的纸。':!s.camera?'再翻开红书，转动纸片，让两个角标对齐。读出三个数，去试笔袋上的锁。':'按快门，带着第一张底片去走廊。','纸片的红三角要和右上角的黄三角重合。纵向从上往下读，密码是 3、7、2。'],
   [!s.swan?'找到水面那只黑天鹅。':!s.boat?'沿着树丛右边，看马达声是从哪儿来的。':!s.clear?'点夕阳调整取景器。对齐远山和岸线，注意有两枚拨轮会带动隔壁。':'水面平了，按快门。','把镜片复位后，从左到右分别拨动 2、2、4 次。再检查岸线。'],
@@ -156,14 +187,15 @@ function hint(){
 }
 function notes(){
  const pages=[
-  ['01　温中教室',s.camera?'笔袋里是快门线。':s.calendar?'把打孔的日历纸叠在书页上。':'一天撕一张，撕到什么时候？'],
-  ['02　三垟湿地',s.clear?'先听见马达。过了好一会儿，船才出来。':'黑天鹅，渔船，还有一层错开的倒影。'],
-  ['03　梦里的站台',s.green?'始发站，二〇六寝室二号床。':'雨帽底下，压着一张车票。'],
-  ['04　清华南区',s.cut?'教练，给你留着位置呢！':'球落一次，听见两声。']
+  ['01　温中教室',s.camera?(s.extra[0]?'绕在纸上的快门线松开了。':'快门线缠在几何草稿上。'):s.calendar?'把打孔的日历纸叠在书页上。':'一天撕一张，撕到什么时候？'],
+  ['02　三垟湿地',s.clear?(s.extra[1]?'先听见马达。过了好一会儿，船才出来。':'作文书页边记下了渔船出现的时刻。'):'黑天鹅，渔船，还有一层错开的倒影。'],
+  ['03　梦里的站台',s.green?'始发站，二〇六寝室二号床。':s.ticket?'补好车票的检票孔，再去看信号灯。':'雨帽底下，压着一张车票。'],
+  ['04　清华南区',s.cut?'教练，给你留着位置呢！':s.prints?'把相片对着红楼的窗户看。':'球落一次，听见两声。']
  ]
  const n=Number(s.math)+Number(s.bit)
  sheet('忘醒键　 /　 随身手记','底片背面',
   pages.slice(0,s.progress+1).map(([a,b])=>'<p><b>'+a+'</b><br>'+b+'</p>').join('')+
+  row(btn('album','补拍册　'+extraCount()+' / 4',true))+
   '<div class="details muted">页边小题　'+n+' / 2　 ·　 不影响结局</div><div class="note-grid">'+
   (s.math?btn('board','✓　回访'):btn('frame-0','教室 · 黑板'))+
   (s.bit?btn('lamp','✓　信号'):s.progress>=2?btn('frame-2','站台 · 吊灯'):'<span class="muted">还有一页没到</span>')+'</div>'+
@@ -191,6 +223,7 @@ function book(focus){
   (overlay?tips('右上是黄角。红三角和它重叠时，只读透出来的三个数字。'):''),focus)
 }
 function pencil(focus){
+ if(s.camera&&pending(0))return sheet('01　 /　 笔袋','缠住的快门线',p('拉链开了。快门线一头卡在笔袋里，另一头居然钻进了草稿纸。我轻轻拽了一下。纸上的铅笔线，跟着动了。')+row(btn('math','摊开几何草稿',true)))
  if(s.camera)return sheet('01　 /　 温州中学','快门线',p('我把线接到相机上。取景框里，白窗帘正好鼓起来。')+row(btn('snap','拍下教室',true)))
  sheet('01　 /　 笔袋','拉链上的小锁',
   p('毕业以后才知道，这把锁用一根发卡就能捅开。可惜我今天只有一支笔。')+
@@ -200,6 +233,7 @@ function pencil(focus){
 
 function viewfinder(focus){
  if(!s.swan||!s.boat)return say(!s.swan?'取景框上画着一只弯脖子的鸟。去哪儿找它呢？':'还缺点什么。远处传来断断续续的马达声。')
+ if(s.clear&&pending(1))return wetland()
  if(s.clear)return say('远山和水岸都对上了。再等一会儿，按下快门。')
  let strips='<div class="split">'
  for(let i=0;i<5;i++){
@@ -231,10 +265,11 @@ function ticket(){
  sheet('03　 /　 梦游列车','帽檐下的车票',
  '<div class="cut"><strong>206 寝室　→　雨中小站</strong><p class="muted">二号床　　单程　　限梦中当日</p><span class="stamp">途经九段　不得折返</span></div>'+
  p('帽子借给你挡雨了。鞋里进了水，二十个脚趾一起愉快地蠕动。')+
- row(btn('signal','去信号灯下',true)))
+ row(pending(2)?btn('engine','借车头的检票钳',true):btn('signal','去信号灯下',true)))
 }
 function rails(focus){
  if(!s.ticket)return say('信号灯下卡着个检票口。长椅上好像有张纸。')
+ if(pending(2))return punch()
  if(s.green)return say('雨里的一点红变成了绿。可以拍照了。')
  const path=trackPath()
  let board='<div class="rails">'
@@ -248,6 +283,7 @@ function rails(focus){
   row(btn('rerail','复位'),btn('depart','扳动道岔',true))+tips('三段直轨都是竖向的。第一段弯轨把列车往下送。'),focus)
 }
 function memo(focus){
+ if(pending(3)&&canDevelop(3))return expose()
  if(s.cut)return sheet('04　 /　 给明年的我','「哎！先别数！」',p('耳机里，有人在喊我。那天我崴了右脚，每次下楼都得坐在台阶上，一级一级往下蹭。')+row(btn('snap','去球场',true)))
  const text=['脚边　·　重重的一声咚','楼那头　·　轻轻的一声咚','有人喊　·　「来，三，二……」','另一个人　·　「哎！先别数！」']
  if(!focus)effect('echo')
@@ -282,7 +318,7 @@ function bit(focus){
   tips('更快的路在同一边，就可以使用同一盏灯。'),focus)
 }
 function frame(i){
- if(i===3&&s.progress===5)return go(5)
+ if(i===3&&s.progress===5)return sheet('04　 /　 底片','最后一格',row(btn('go-3','寝室'),btn('go-4','球场'),btn('go-5','合照',true)))
  if(i>s.progress)return
  if(i===s.scene&&s.scene===s.progress)return hint()
  if(i===3&&s.progress>=4)return sheet('04　 /　 曝光前','回到哪一刻？',row(btn('go-3','寝室'),btn('go-4','球场',true)))
@@ -298,6 +334,7 @@ function snap(){
  if(s.scene===5)return ending()
  if(s.scene===4&&s.progress===5)return go(5)
  if(s.scene===4&&!s.near)return say(s.wait?'他们留了一个空位。再往前一点儿。':'「哎！先别数！」有人朝我伸出手。')
+ if(pending(s.scene)&&canDevelop(s.scene))return openStudy(s.scene)
  if(s.scene===3)return s.cut?go(4):memo()
  if(![s.camera,s.clear,s.green,true,s.near][s.scene])return hint()
  const i=s.scene
@@ -317,19 +354,24 @@ function ending(){
  effect('breeze')
  sheet('北京　 /　 00:00','给明年的我',p('去年写《梦想家》，我用了好几段写八字胡上的两朵蘑菇。写到他们，就一句，「参加班级的篮球训练和比赛」。')+
  p('没写他们在那儿等了多久。')+wave('01:00　/　01:00')+p('今年，还是让他听听风吧。')+
- '<div class="muted">底片 4 / 4　 ·　 页边小题 '+(Number(s.math)+Number(s.bit))+' / 2</div>'+
- row(btn('notes','翻手记'),btn('cover','封面'),btn('close','再看一眼合照',true)))
+ '<div class="muted">底片 4 / 4　 ·　 补拍 '+extraCount()+' / 4　 ·　 页边小题 '+(Number(s.math)+Number(s.bit))+' / 2</div>'+
+ row(extraCount()===4?btn('margin','读相纸背面',true):btn('album','补拍册'),btn('notes','翻手记'),btn('close','再看合照')))
 }
 
 function act(action){
  if(busy)return
  const [key,arg]=action.split('-'),n=Number(arg)
+ if(visible&&s.sound){
+  const tone={book:'flip',calendar:'flip',case:'zip',digit:'tick',turn:'flip',take:'flip',unlock:'latch',math:'scribble',point:'scribble',rub:'flip',board:'scribble',slope:'tick',band:'lens',check:'latch',reader:'flip',hat:'flip',hole:'punch',validate:'stamp',rail:'gear',lamp:'latch',color:'tick',spin:'lens',develop:'stamp',prints:'flip',clip:'tick',ear:'latch',memo:'tick',frame:'flip',notes:'flip',album:'flip',study:'flip',secprev:'tick',secnext:'tick',timeit:'latch',test:'latch',margin:'flip',listen:'gear'}[key]
+  if(tone)gameObjects.play(tone)
+ }
+ if(puzzleAction(key,n,action)){save();return}
  switch(key){
   case 'start':start();break
   case 'cover':cover();break
-  case 'about':sheet('忘醒键　 /　 02','第四张底片',p('取材于《梦想家》与《梦想家·最后一分钟》。相机、锁和轨道机关是为游戏虚构的。')+p('点画面里的物件找线索，按快门留下底片。眼睛图标可收起光点。进度自动保存在本机浏览器中。')+p('原创配乐《黄昏里的取景框》《我也在这里》。球场对白沿用短片的合成配音。静音也能完成全部谜题。')+row(btn('close','返回',true)));break
+  case 'about':sheet('忘醒键　 /　 02','第四张底片',p('取材于《梦想家》与《梦想家·最后一分钟》。相机、锁和轨道机关是为游戏虚构的。')+p('四个场景，八道主线谜题。完成一组后，按快门留下底片。拍过的场景可以在补拍册里补解新题。眼睛图标可收起光点。进度自动保存在本机浏览器中。')+p('配乐《黄昏里的取景框》《驶入梦里》《我也在这里》。球场对白沿用短片的合成配音。静音也能完成全部谜题。')+row(btn('close','返回',true)));break
   case 'new':sheet('重新装卷','从头开始？',p('这会清除这台设备上本游戏的进度和两道页边题的记录。')+row(btn('close','保留进度'),btn('reset','重新开始',true)));break
-  case 'reset':s={...fresh(),sound:s.sound,marks:s.marks};endMusic.currentTime=music.currentTime=0;start();break
+  case 'reset':s={...fresh(),sound:s.sound,marks:s.marks};trainMusic.currentTime=endMusic.currentTime=music.currentTime=0;start();break
   case 'sound':s.sound=!s.sound;mix();break
   case 'eye':s.marks=!s.marks;styleTools();say(s.marks?'已标出可探索的位置。':'已收起光点。仍然可以直接点画里的物件。');break
   case 'hint':hint();break
@@ -344,7 +386,10 @@ function act(action){
   case 'book':book();break
   case 'turn':s.turn=(s.turn+1)%4;book(action);break
   case 'wind':effect('breeze');say('热风把窗帘兜成一只帆。再往外一点儿，就是三垟。');break
-  case 'math':say('辅助线画了七条。第八条一直画到了下课。黑板上还留着一道没擦干净的题。');break
+  case 'math':
+   if(s.camera)openStudy(0)
+   else say('这张草稿纸怎么抽不动？有根细线一直通到笔袋里。')
+   break
   case 'case':pencil();break
   case 'digit':s.digits[n]=(s.digits[n]+1)%10;pencil(action);break
   case 'unlock':
@@ -353,7 +398,7 @@ function act(action){
   case 'board':maths();break
   case 'slope':if(n!==2)no('再看看走到 0 的三次记录。');else{s.math=true;maths()}break
   case 'swan':s.swan=true;say('黑天鹅来学校刷脸了。'+(s.boat?'夕阳在镜片里裂成了几块。':'水面忽然皱了。树后面好像有什么东西。'));break
-  case 'reader':say('装模作样翻到第三页。晚自习开始前，够我等一条船。');break
+  case 'reader':if(s.clear)openStudy(1);else say('装模作样翻到第三页。先把取景框的水岸拼好，再看页边记下的时间。');break
   case 'island':effect('wake');say('马达声先从树后面绕出来了。顺着水痕往右看。');break
   case 'boat':effect('wake');s.boat=true;say('突、突、突。船从树后面转出来了。'+(s.swan?'把取景器对准落日。':'水面上还有一个黑色的影子。'));break
   case 'light':viewfinder();break
@@ -363,9 +408,12 @@ function act(action){
   case 'align':s.bands=fresh().bands;viewfinder(action);break
   case 'check':
    if(s.bands.some(v=>v!==0))no('还有一处水岸断着。从最左边的接缝开始看。')
-   else{s.clear=true;close();styleTools();effect('wake');say('终于合上了。我看着船一点一点开过去，手指搭在快门上。')}break
+   else{s.clear=true;close();styleTools();effect('wake');say('终于合上了。什么时候拍最合适？栏杆上那本书里，我好像记过。')}break
   case 'hat':ticket();break
-  case 'engine':effect('whistle');say('车厢里怎么会有一股苏式红烧肉的味道？我明明扔了外卖盒。');break
+  case 'engine':
+   if(s.ticket)openStudy(2)
+   else{effect('whistle');say('车厢里怎么会有一股苏式红烧肉的味道？长椅上还压着我的车票。')}
+   break
   case 'window':sheet('车厢　 /　 对面那位先生','两朵小蘑菇',
   '<svg class="mush" viewBox="0 0 200 88" stroke="#22291e" stroke-width="2"><path fill="#423e31" d="M100 54C74 25 45 84 22 40Q15 81 62 80Q87 79 100 67Q115 82 143 80Q184 78 177 40Q161 76 132 53Q111 41 100 54Z"/><g fill="#f9e8c4"><path d="M23 47l-4-20 7-1 4 21zM174 47l-1-22 7 1-1 20Z"/><path d="M6 30Q5 0 32 11Q39 14 41 24Z M159 24Q164 4 184 10Q195 14 194 31Z"/></g></svg>'+
   p('他跟着车厢点头。八字胡两头那两朵小蘑菇，也跟着点头。')+row(btn('close','点头致意',true)));break
@@ -379,10 +427,10 @@ function act(action){
   case 'color':s.colors[n]=1-s.colors[n];bit(action);break
   case 'test':if(['0110','1001'].includes(s.colors.join(''))){s.bit=true;bit()}else no('同一盏灯下，有人得往左走，有人却得往右走。');break
   case 'curtain':say('早八。吃饭。上课。睡觉。我想再挂一块倒计时牌。可这回，往哪天数呢？');break
-  case 'ear':s.diary=true;effect('echo');sheet('十一月　 /　 旧日记','只拍了一下',p('我把手机搁在长椅上，想录几下拍球的声音。')+wave('咚　　·　　咚')+p('我明明只拍了一下，耳机里怎么有两声？')+row(btn('close','看看窗外',true)));break
-  case 'brick':s.echo=true;effect('echo');say('一声在脚边。轻一些的第二声，从对面的红楼弹回来。原来是篮球。');break
-  case 'prints':s.prints=true;sheet('底片背面　 /　 01 — 03','被子上的照片',
-   '<div class="strips">'+['晚自习前，风掀开一页。','马达响了。再等等。','球停了，有人说，来拍张合照吧。'].map((line,j)=>`<button data-do="frame-${j}"><img src="${pictures[j]}.webp" alt="">${line}</button>`).join('')+'</div>'+p('最后一张底片还是空的。')+row(btn('memo','打开手机',true)));break
+  case 'ear':s.diary=true;styleTools();effect('echo');sheet('十一月　 /　 旧日记','只拍了一下',p('我把手机搁在长椅上，想录几下拍球的声音。')+wave('咚　　·　　咚')+p('我明明只拍了一下，耳机里怎么有两声？')+row(btn('close','看看窗外',true)));break
+  case 'brick':s.echo=true;styleTools();effect('echo');say('轻一些的第二声，是从对面弹回来的。红楼里亮着三扇窗，和相片的边角一样。');break
+  case 'prints':s.prints=true;styleTools();if(canDevelop(3)&&pending(3)){expose();break}sheet('底片背面　 /　 01 — 03','被子上的照片',
+   '<div class="strips">'+['晚自习前，风掀开一页。','马达响了。再等等。','球停了，有人说，来拍张合照吧。'].map((line,j)=>`<button data-do="frame-${j}"><img src="${pictures[j]}.webp" alt="">${line}</button>`).join('')+'</div>'+p('最后一张底片还是空的。')+row(canDevelop(3)?btn('study-3','看底片边角'):btn('close','收好照片'),btn('memo','打开手机',true)));break
   case 'memo':pick=-1;memo();break
   case 'echo':effect('echo');no('咚。　　咚。　第二声轻得多。');break
   case 'clip':

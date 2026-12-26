@@ -278,3 +278,29 @@ html[data-page=tide] .page{width:100%;min-height:0;height:100vh;height:100dvh}
  .r-top h1{font-size:1.02rem;letter-spacing:.18em}
 }
 @media(max-width:400px){.r-top .r-back{font-size:0;gap:0}.r-top>div :is(button,a){min-width:31px}}
+
+/* Postal stationery and weathered instrument fittings. */
+.tm-dialog{border:2px solid #291d12;border-radius:4px;box-shadow:0 0 0 1px #cca268,0 10px 57px #0009}
+.tm-dialog::backdrop{background:#071b1bd1;backdrop-filter:blur(3px)}
+.tm-paper{position:relative;isolation:isolate;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Cpath filter='url(%23n)' opacity='.21' d='M0 0h150v150H0z'/%3E%3C/svg%3E"),radial-gradient(ellipse at center,#f8ebc8,#e9cf98);padding:19px clamp(19px,3.1vw,33px) 26px;box-shadow:inset 0 0 0 6px #e9c88b,inset 0 0 0 7px #583d22,inset 0 0 0 9px #ecd197,inset 0 0 0 10px #986e3d,inset 0 0 34px #80441980}
+.tm-dialog .tm-bar{gap:12px;border-bottom:3px double #8c704a9c;padding-bottom:10px}
+.tm-bar .prop-sketch{width:61px;flex:none;display:block;transform:rotate(-7deg);background:#f7e5bd;border:2px dashed #b79964;outline:1px solid #6a4729;outline-offset:-6px;box-shadow:0 2px 3px #56381845;padding:5px}
+.tm-dialog .tm-bar #tm-title{margin-right:auto;color:#343522;letter-spacing:.05em;font-size:clamp(20px,2.4vw,26px)}
+.tm-dialog .tm-content{padding-top:18px}
+.tm-content .tm-brass,.tm-content .tm-velvet{border:5px double #d8b472;border-radius:5px;background:repeating-linear-gradient(178deg,#713d2417 0 5px,#1c171448 6px 8px),linear-gradient(120deg,#452a21,#885338 48%,#472a1d);box-shadow:0 0 0 2px #21180f,0 6px #412c1e,0 11px 13px #5538235c,inset 0 0 17px #241508}
+.tm-content .tm-velvet{background:radial-gradient(#3d6156,#132e28);color:#f7e0ae}
+.tm-brass .tm-dial svg{box-shadow:inset 0 0 0 3px #e7c389,0 3px 6px #231207b0;outline:2px solid #8c5a2b}
+.tm-content .tm-view{border:5px double #241c14;box-shadow:0 0 0 3px #c49a54,0 0 0 6px #352416,0 10px 14px #4e382859}
+.tm-content .tm-letter,.tm-content .tm-chart{box-shadow:0 5px #e9cf97,0 6px #a07748,2px 11px 13px #56311336}
+.tm-content .tm-chart{border:1px solid #a07947;background:repeating-linear-gradient(0deg,transparent 0 21px,#3984771f 22px 23px),#f7e5bd}
+.tm-content .tm-bronze,.tm-content .tm-wheel{filter:drop-shadow(1px 5px 2px #6034105c)}
+.tm-dialog .tm-action{box-shadow:0 3px #112721;border-radius:2px}
+.tm-dialog .tm-text:not(:empty){font:1rem/1.7 var(--serif);padding-top:12px;border-top:1px dashed #82593483;color:#54422e}
+.tm-dialog .tm-copy{line-height:1.75}
+@media(max-width:520px),(max-height:600px){.tm-bar .prop-sketch{width:44px}.tm-dialog .tm-bar{padding-bottom:6px}.tm-paper{padding:16px 19px 22px}}
+@media(max-width:520px){
+ .r-top>div :is(.r-score,.r-sound,.tide-link,.wx-link){min-width:32px;justify-content:center}
+ .r-top{padding-inline:12px;grid-template-columns:auto 1fr auto}
+ .r-top h1{justify-self:center}
+}
+@media(max-width:355px){.r-top>div :is(.r-score,.r-sound,.tide-link,.wx-link){min-width:29px}.r-top h1{letter-spacing:.1em}}
