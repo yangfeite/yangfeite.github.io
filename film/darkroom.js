@@ -184,10 +184,13 @@ function expose(focus){
   puzzleHelp(3,'三张底片共有六个黑格。要只剩三扇亮窗，黑格不能重叠。先让湿地那张挡住右上和右下角。'),focus)
 }
 function postscript(){
+ const fromEnding=outro?.next===returnToRoom
  sheet('四份补拍　 /　 相纸背面','给明年的我',
   '<div class="contact">'+[0,1,2,5].map((n,j)=>`<figure><img alt="${places[n]}" src="${pictures[n]}.webp"><figcaption>0${j+1}　${['下课前','云散后','梦醒前','人齐了'][j]}</figcaption></figure>`).join('')+'</div>'+
   p('合照洗了八张。分到最后，信封里多出来一张。')+
-  p('有人在背后写了一行小字，「这张给明年的教练。到时候，换你跑过来。」')+row(btn('album','收好相纸',true)))
+  p('有人在背后写了一行小字，「这张给明年的教练。到时候，换你跑过来。」')+
+  (fromEnding?row(exitButton(),btn('close','再看合照')):row(btn('album','收好相纸',true))))
+ if(fromEnding)startOutro(12,returnToRoom)
 }
 function puzzleAction(key,n,action){
  switch(key){

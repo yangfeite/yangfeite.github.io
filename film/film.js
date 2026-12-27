@@ -99,9 +99,16 @@ function mix(){
   b.setAttribute('aria-label',s.sound?'静音':'开启声音');b.setAttribute('aria-pressed',String(s.sound))
  })
 }
-document.addEventListener('visibilitychange',mix)
-window.addEventListener('pagehide',()=>{music.pause();trainMusic.pause();endMusic.pause();hush()})
+document.addEventListener('visibilitychange',()=>{
+ mix()
+ if(!outro)return
+ if(document.hidden)clearTimeout(outro.timer)
+ else tickOutro()
+})
+window.addEventListener('pagehide',()=>{stopOutro();music.pause();trainMusic.pause();endMusic.pause();hush()})
+document.addEventListener('cancel',stopOutro,true)
 function sheet(tag,title,html,focus){
+ stopOutro()
  const d=$('paper'),top=d.open?d.scrollTop:0
  const sketch=/三垟|取景器/.test(tag)?'swan':/梦游|检票|信号灯|车厢/.test(tag)?'train':/录音|北京|清华/.test(tag)?'dorm':/日记/.test(tag)?'ball':/笔袋/.test(tag)?'key':/几何|作文|倒计时|后墙|页边题/.test(tag)?'paper':'camera'
  $('sheet').dataset.sketch=sketch
@@ -110,7 +117,7 @@ function sheet(tag,title,html,focus){
  d.scrollTop=focus?top:0
  if(focus)$('sheet').querySelector('[data-do="'+focus+'"]')?.focus({preventScroll:true})
 }
-function close(){if($('paper').open)$('paper').close()}
+function close(){stopOutro();if($('paper').open)$('paper').close()}
 function no(txt){$('feedback').textContent=txt}
 function say(txt){$('caption').textContent=txt}
 function cover(){
@@ -344,18 +351,58 @@ function snap(){
   const label=document.createElement('span');label.id='endhead';$('props').append(label)
   label.textContent='好了。数吧！'
   ;['三','二','一'].forEach((num,k)=>setTimeout(()=>label.textContent=num,1680+k*630))
-  setTimeout(()=>{busy=false;endMusic.currentTime=0;go(5);burn()},3570)
+  setTimeout(()=>{
+   busy=false;endMusic.currentTime=0;go(5);burn()
+   // Only a newly taken photo starts the sequence. Replaying a save stays interactive.
+   startOutro(4,ending)
+  },3570)
  }else{burn();done(i)}
 }
 function burn(){
  effect('click');$('flash').classList.remove('burn');void $('flash').offsetWidth;$('flash').classList.add('burn')
+}
+let outro=null
+function stopOutro(){
+ if(outro)clearTimeout(outro.timer)
+ outro=null
+}
+function startOutro(seconds,next){
+ stopOutro()
+ outro={seconds,next}
+ tickOutro()
+}
+function tickOutro(){
+ const step=outro
+ if(!step||document.hidden)return
+ if(step.seconds===0){
+  stopOutro()
+  step.next()
+  return
+ }
+ if(step.next===returnToRoom)$('returnTime').textContent=step.seconds+' 秒'
+ step.timer=setTimeout(()=>{
+  if(outro!==step||document.hidden)return
+  step.seconds--
+  tickOutro()
+ },1000)
+}
+function exitButton(){
+ const label=location.protocol==='file:'?'回到封面':'回到忘醒键'
+ return btn('exit','<span><span id="returnTime"></span>后自动'+label+'</span>',true)
+}
+function returnToRoom(){
+ stopOutro();save()
+ if(location.protocol==='file:')return cover()
+ visible=false;mix()
+ location.replace('../#room')
 }
 function ending(){
  effect('breeze')
  sheet('北京　 /　 00:00','给明年的我',p('去年写《梦想家》，我用了好几段写八字胡上的两朵蘑菇。写到他们，就一句，「参加班级的篮球训练和比赛」。')+
  p('没写他们在那儿等了多久。')+wave('01:00　/　01:00')+p('今年，还是让他听听风吧。')+
  '<div class="muted">底片 4 / 4　 ·　 补拍 '+extraCount()+' / 4　 ·　 页边小题 '+(Number(s.math)+Number(s.bit))+' / 2</div>'+
- row(extraCount()===4?btn('margin','读相纸背面',true):btn('album','补拍册'),btn('notes','翻手记'),btn('close','再看合照')))
+ row(exitButton(),extraCount()===4?btn('margin','读相纸背面'):btn('album','补拍册'),btn('notes','翻手记'),btn('close','再看合照')))
+ startOutro(16,returnToRoom)
 }
 
 function act(action){
@@ -368,6 +415,7 @@ function act(action){
  if(puzzleAction(key,n,action)){save();return}
  switch(key){
   case 'start':start();break
+  case 'exit':returnToRoom();break
   case 'cover':cover();break
   case 'about':sheet('忘醒键　 /　 02','第四张底片',p('取材于《梦想家》与《梦想家·最后一分钟》。相机、锁和轨道机关是为游戏虚构的。')+p('四个场景，八道主线谜题。完成一组后，按快门留下底片。拍过的场景可以在补拍册里补解新题。眼睛图标可收起光点。进度自动保存在本机浏览器中。')+p('配乐《黄昏里的取景框》《驶入梦里》《我也在这里》。球场对白沿用短片的合成配音。静音也能完成全部谜题。')+row(btn('close','返回',true)));break
   case 'new':sheet('重新装卷','从头开始？',p('这会清除这台设备上本游戏的进度和两道页边题的记录。')+row(btn('close','保留进度'),btn('reset','重新开始',true)));break
