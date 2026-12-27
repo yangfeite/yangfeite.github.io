@@ -68,6 +68,8 @@ function homeStatement(){
     '我对优化的兴趣始于几何。现在我想弄清楚，算法如何利用有限的信息学习和做出决策。')
 }
 const questions=[
+  ['randomness','If I can use every past gradient, can flipping a coin still help?','如果我已经看过此前的每一个梯度，抛硬币还能帮上什么忙？'],
+  ['decision','What should a store remember about demand if the cost of a shortage is still unknown?','还不知道缺货的代价时，商店该保留需求预测中的哪些细节？'],
   ['network','Can step sizes change which solution a neural network finds?','只改变步长，神经网络最终学到的解会不同吗？']
 ]
 const quiz=()=>`<section class="questions"><h2>${tr('Questions on my mind','最近在想')}</h2><div>${questions.map(q=>'<a href="#'+q[0]+'">'+q[lang+1]+'</a>').join('')}</div></section>`

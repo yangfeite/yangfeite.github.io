@@ -163,13 +163,14 @@
 @media(min-width:1001px){
   [data-mode=folio] .research-grid h3{font-size:clamp(1.24rem,1.73vw,1.62rem);line-height:1.27}
   [data-mode=folio]:lang(zh-CN) .research-grid h3{font-size:clamp(1.25rem,1.6vw,1.57rem)}
-  .catalogue .research-groups{display:grid;grid-template-columns:1fr 1fr;gap:var(--gutter)}
 }
 @media(min-width:801px) and (max-width:1000px){
   .research-grid{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:2.4rem}
 }
 @media(min-width:801px){
-  .research-groups .research-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .catalogue .research-groups{display:grid;grid-template-columns:repeat(var(--total),minmax(0,1fr));gap:var(--gutter)}
+  .research-groups section{grid-column:span var(--count)}
+  .research-groups .research-grid{grid-template-columns:repeat(var(--count),minmax(0,1fr))}
 }
 .catalogue .research-groups section{border-top:1px solid var(--line);padding-top:1.3rem}
 .catalogue .research-groups h2{margin-bottom:1.3rem}
@@ -178,7 +179,6 @@
 .catalogue .index-head p{font-size:1.23rem;line-height:1.65;text-align:left}
 :lang(zh-CN) .catalogue .index-head p{font-size:1.16rem;line-height:1.92}
 @media(max-width:1000px){
-  .catalogue .research-groups section+section{margin-top:2.5rem}
   [data-mode=folio] .page{width:92%}
   [data-mode=folio] header{height:76px}
   [data-mode=folio] nav{gap:1.5rem;font-size:.96rem}
@@ -202,6 +202,7 @@
   .byline .links{gap:.94rem}
 }
 @media(max-width:800px){
+  .catalogue .research-groups section+section{margin-top:2.5rem}
   [data-mode=folio] .page{width:88%}
   [data-mode=folio] .brand span{display:block;font-size:1.72rem}
   [data-mode=folio]:lang(en) .brand span{font-size:1.32rem}

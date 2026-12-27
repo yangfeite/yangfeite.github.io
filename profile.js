@@ -10,14 +10,15 @@ function paperCitation(){
     <div>${paperLink()}<p>${preprint.authors[lang]}</p></div></div>`
 }
 function topicIndex(){
-  return `<div class="research-groups">${[true,false].map(ongoing=>{
+  return `<div class="research-groups" style="--total:${researchTopics.length}">${[true,false].map(ongoing=>{
     const topics=researchTopics.filter(e=>e.ongoing===ongoing)
-    return `<section><h2>${statusOf(topics[0])}</h2>${researchGrid(topics)}</section>`
+    if(!topics.length)return ''
+    return `<section style="--count:${topics.length}"><h2>${statusOf(topics[0])}</h2>${researchGrid(topics)}</section>`
   }).join('')}</div>`
 }
 function personalNote(){
-  return `<p>${tr('I study first-order methods to understand how algorithms learn and make decisions with limited information and computation. My <a href="#research">current research</a> asks how <a href="#dimension">dimension limits convergence</a> and when <a href="#randomness">feedback can replace randomness</a>.','我从一阶算法出发，想理解智能背后的数学。信息和计算资源有限时，算法如何学习、如何决策？我<a href="#research">正在研究</a>两个问题，<a href="#dimension">维数如何影响收敛速度</a>，以及<a href="#randomness">反馈何时能够替代随机性</a>。')}</p>
-    <p>${tr('Two related questions keep coming up. <a href="#decision">How much information</a> does a good decision require? How do <a href="#network">step sizes</a> affect what a model learns? I hope to find new questions in production scheduling and quality inspection, and to test the theory with data from the factory floor.','我也想从<a href="#decision">决策信息几何</a>的角度，研究做出足够好的决策究竟需要多少信息。在机器学习中，我关心<a href="#network">步长如何影响模型最终学到的规律</a>。我希望从工厂排产和质量检测中提炼问题，再用现场数据检验理论。')}</p>
+  return `<p>${tr('I study the mathematics of learning and decision-making. My <a href="#research">research</a> began with a geometric question about gradient descent. How much does <a href="#dimension">one more dimension</a> matter? I now also ask whether <a href="#randomness">a random choice of step sizes</a> can outperform a rule that uses every gradient and function value observed so far.','我想理解学习与决策背后的数学。我的<a href="#research">研究</a>从梯度下降中的一个几何问题开始。<a href="#dimension">多一个维度</a>，收敛速度会改变吗？现在我也在研究，<a href="#randomness">预先随机选取步长</a>，能否比根据全部梯度和函数值确定步长做得更好？')}</p>
+    <p>${tr('I’m exploring <a href="#decision">which information is worth keeping</a> when a decision comes later, as in inventory planning. I’m also curious about <a href="#network">how step sizes shape what a model learns</a>. I hope to find new questions in production scheduling and quality inspection, and to test the theory with data from the factory floor.','在库存管理中，我想弄清楚，缺货和积压的成本尚未确定时，需求预测中的<a href="#decision">哪些信息值得保留</a>。在机器学习中，我关心<a href="#network">步长如何影响模型最终学到的规律</a>。我希望从工厂排产和质量检测中提炼问题，再用现场数据检验理论。')}</p>
     <p>${tr('My <a href="#notebook">notebook</a> collects questions that start with a drawing, a small example, or a moment in everyday life.','我把一些从图形、小例子或生活观察中生长出来的问题，记在<a href="#notebook">笔记与随笔</a>里。')}</p>`
 }
 function cvFiles(){
